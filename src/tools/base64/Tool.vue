@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+import ToolLayout from '@/components/layout/ToolLayout.vue'
+import CodeArea from '@/components/ui/CodeArea.vue'
+import { decodeBase64, encodeBase64 } from '@/lib/base64'
+import meta from './meta'
+
+type Mode = 'encode' | 'decode'
+
+const mode = ref<Mode>('encode')
+const input = ref('')
+const output = ref('')
+const error = ref('')
+
+function process(): void {
+  error.value = ''
+  if (!input.value) {
+    output.value = ''
+    return
+  }
+
+  try {
+    output.value =
+      mode.value === 'encode' ? encodeBase64(input.value) : decodeBase64(input.value)
+  } catch (err: unknown) {
+    output.value = ''
+    error.value = err instanceof Error ? err.message : 'Gagal memproses input.'
+  }
+}
+
+function swap(): void {
+  const previousOutput = output.value
+  mode.value = mode.value === 'encode' ? 'decode' : 'encode'
+  input.value = previousOutput
+}
+
+watch([input, mode], process)
+</script>
+
+<template>
+  <ToolLayout :meta="meta">
+    <div class="flex flex-col gap-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <div
+          role="tablist"
+          aria-label="Mode Base64"
+          class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800"
+        >
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="mode === 'encode'"
+            :class="[
+              'rounded-lg px-3.5 py-1.5 text-sm font-medium transition',
+              mode === 'encode'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
+            ]"
+            @click="mode = 'encode'"
+          >
+            Encode
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="mode === 'decode'"
+            :class="[
+              'rounded-lg px-3.5 py-1.5 text-sm font-medium transition',
+              mode === 'decode'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
+            ]"
+            @click="mode = 'decode'"
+          >
+            Decode
+          </button>
+        </div>
+
+        <button
+          type="button"
+          :disabled="!output"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          @click="swap"
+        >
+          Tukar Input & Hasil
+        </button>
+      </div>
+
+      <div
+        v-if="error"
+        role="alert"
+        class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
+      >
+        {{ error }}
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <CodeArea
+          v-model="input"
+          :label="mode === 'encode' ? 'Teks Asli (UTF-8)' : 'String Base64'"
+          :placeholder="
+            mode === 'encode'
+              ? 'Ketik atau tempel teks (mendukung emoji dan karakter UTF-8)...'
+              : 'Tempel string Base64 di sini...'
+          "
+          :rows="10"
+          :error="Boolean(error)"
+        />
+        <CodeArea
+          v-model="output"
+          :label="mode === 'encode' ? 'Hasil Base64' : 'Hasil Teks (UTF-8)'"
+          placeholder="Hasil konversi akan muncul otomatis di sini..."
+          :rows="10"
+          readonly
+        />
+      </div>
+    </div>
+  </ToolLayout>
+</template>
