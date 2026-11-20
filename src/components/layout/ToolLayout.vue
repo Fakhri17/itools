@@ -50,26 +50,6 @@ const favorite = computed(() => toolsStore.isFavorite(props.meta.slug))
             <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
               {{ meta.description }}
             </p>
-            <div class="mt-3 flex flex-wrap items-center gap-2">
-              <span
-                v-if="meta.offline"
-                class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-              >
-                Offline — 100% di browser
-              </span>
-              <span
-                v-if="meta.externalApi"
-                class="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
-              >
-                API Eksternal: {{ meta.externalApi }}
-              </span>
-              <span
-                v-if="meta.status === 'beta'"
-                class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
-              >
-                Beta
-              </span>
-            </div>
           </div>
         </div>
 

@@ -66,26 +66,5 @@ function handleToggleFavorite(): void {
         </svg>
       </button>
     </div>
-
-    <div class="mt-4 flex flex-wrap items-center gap-1.5">
-      <span
-        v-if="tool.offline"
-        class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-      >
-        Offline
-      </span>
-      <span
-        v-if="tool.externalApi"
-        class="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
-      >
-        API: {{ tool.externalApi }}
-      </span>
-      <span
-        v-if="tool.status === 'beta'"
-        class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
-      >
-        Beta
-      </span>
-    </div>
   </article>
 </template>

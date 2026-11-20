@@ -82,6 +82,10 @@ export default {
   offline: false, // true kalau 100% jalan tanpa internet
   externalApi: "ipwho.is", // isi nama API kalau ada request keluar, selain itu null
   status: "stable", // 'stable' | 'beta'
+  icon: "bi-hdd-network", // class Bootstrap Icons (tanpa emoji)
+  offline: false, // metadata internal: true kalau 100% jalan tanpa internet
+  externalApi: "ipwho.is", // metadata internal: isi nama API kalau ada request keluar, selain itu null
+  status: "stable", // metadata internal: 'stable' | 'beta'
 } satisfies ToolMeta;
 ```
 
@@ -101,6 +105,8 @@ export default {
   - lewat satu fungsi di `lib/` supaya provider gampang diganti
   - ada state loading, error, dan pesan yang jelas kalau rate limit atau gagal
   - di UI tampilkan keterangan bahwa data dikirim ke API pihak ketiga
+- Jangan tampilkan label/badge seperti `Offline`, sumber API (misalnya `ipwho.is`), atau status (`Beta`) di kartu maupun halaman tool.
+- Jangan pakai emoji di UI; gunakan icon dari Bootstrap Icons (`bi-*`).
 - Data user tidak boleh dikirim ke mana pun kecuali memang inti tool (contohnya IP lookup).
 - Proses berat (lebih dari ~100ms) dijalankan di Web Worker supaya UI tidak freeze.
 - UI responsif (mobile-first), support dark mode, elemen interaktif bisa diakses keyboard.

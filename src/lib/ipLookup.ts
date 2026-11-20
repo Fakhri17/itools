@@ -42,11 +42,11 @@ export async function fetchIpInfo(
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw error
     }
-    throw new Error('Gagal terhubung ke layanan ipwho.is. Periksa koneksi internet kamu.')
+    throw new Error('Gagal terhubung ke layanan lookup IP. Periksa koneksi internet kamu.')
   }
 
   if (response.status === 429) {
-    throw new Error('Batas permintaan ke ipwho.is tercapai (rate limit). Coba lagi beberapa saat.')
+    throw new Error('Batas permintaan tercapai (rate limit). Coba lagi beberapa saat.')
   }
 
   if (!response.ok) {
@@ -55,7 +55,7 @@ export async function fetchIpInfo(
 
   const data: unknown = await response.json()
   if (!isRecord(data)) {
-    throw new Error('Format respons dari ipwho.is tidak valid.')
+    throw new Error('Format respons layanan tidak valid.')
   }
 
   if (data.success === false) {

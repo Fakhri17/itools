@@ -52,13 +52,6 @@ onBeforeUnmount(() => {
 <template>
   <ToolLayout :meta="meta">
     <div class="flex flex-col gap-5">
-      <div
-        class="rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-3 text-xs text-sky-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-300"
-      >
-        Tool ini mengirim permintaan ke API pihak ketiga <strong>ipwho.is</strong> untuk
-        mendapatkan informasi geolokasi dan ISP.
-      </div>
-
       <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="handleSubmit">
         <input
           v-model="query"

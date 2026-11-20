@@ -32,7 +32,7 @@ Hapus komponen, asset, dan style contoh bawaan create-vue yang tidak dipakai.
 
 - `AppHeader`: logo/nama, search, toggle dark mode
 - Sidebar kategori (di mobile jadi drawer)
-- `ToolLayout`: judul, deskripsi, badge (offline / pakai API eksternal / beta), slot isi tool, dan bagian "Tools terkait"
+- `ToolLayout`: judul, deskripsi, slot isi tool, dan bagian "Tools terkait" (tanpa badge offline / sumber API / beta)
 
 ### 5. Home
 
