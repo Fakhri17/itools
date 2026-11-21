@@ -5,9 +5,12 @@ import CopyButton from '@/components/ui/CopyButton.vue'
 import {
   evaluatePasswordStrength,
   generatePassword,
+  getCharacterPoolSize,
   type PasswordOptions,
 } from '@/lib/password'
 import meta from './meta'
+
+const LENGTH_OPTIONS = [16, 20, 24] as const
 
 const options = reactive<PasswordOptions>({
   length: 16,
@@ -31,7 +34,9 @@ function regenerate(): void {
   }
 }
 
-const strength = computed(() => evaluatePasswordStrength(password.value))
+const strength = computed(() =>
+  evaluatePasswordStrength(password.value, getCharacterPoolSize(options)),
+)
 
 const strengthBarColor = computed(() => {
   switch (strength.value.score) {
@@ -106,24 +111,27 @@ watch(options, regenerate, { deep: true, immediate: true })
       </div>
 
       <div class="flex flex-col gap-4">
-        <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between text-sm">
-            <label for="password-length" class="font-medium text-stone-700 dark:text-stone-200">
-              Panjang kata sandi
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-2 text-sm font-medium text-stone-700 dark:text-stone-200">
+            Panjang kata sandi
+          </legend>
+          <div class="grid grid-cols-3 gap-2 sm:max-w-sm">
+            <label v-for="length in LENGTH_OPTIONS" :key="length" class="cursor-pointer">
+              <input
+                v-model="options.length"
+                type="radio"
+                name="password-length"
+                :value="length"
+                class="peer sr-only"
+              />
+              <span
+                class="flex h-10 items-center justify-center rounded-md border border-stone-300 text-sm font-medium text-stone-700 transition-colors peer-checked:border-accent-600 peer-checked:bg-accent-50 peer-checked:text-accent-800 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-500 hover:border-stone-900 dark:border-stone-700 dark:text-stone-200 dark:peer-checked:border-accent-400 dark:peer-checked:bg-accent-950/50 dark:peer-checked:text-accent-200 dark:hover:border-stone-400"
+              >
+                <span class="font-mono">{{ length }}</span>&nbsp;karakter
+              </span>
             </label>
-            <span class="font-mono font-semibold text-accent-600 dark:text-accent-400">
-              {{ options.length }} karakter
-            </span>
           </div>
-          <input
-            id="password-length"
-            v-model.number="options.length"
-            type="range"
-            min="4"
-            max="128"
-            class="w-full accent-accent-600"
-          />
-        </div>
+        </fieldset>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label

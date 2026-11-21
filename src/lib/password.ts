@@ -19,35 +19,56 @@ const NUMBERS = '0123456789'
 const SYMBOLS = '!@#$%^&*()-_=+[]{};:,.<>?'
 const AMBIGUOUS = /[il1Lo0O]/g
 
-function randomIndex(max: number): number {
-  const limit = Math.floor(0x100000000 / max) * max
-  const buffer = new Uint32Array(1)
-  let value = 0
-  do {
-    crypto.getRandomValues(buffer)
-    value = buffer[0] ?? 0
-  } while (value >= limit)
-  return value % max
+const MIN_LENGTH = 4
+const MAX_LENGTH = 128
+
+// Rejection sampling keeps indices unbiased; values come from one batched getRandomValues call.
+function createRandomIndex(batchSize: number): (max: number) => number {
+  const buffer = new Uint32Array(batchSize)
+  let cursor = buffer.length
+
+  function nextUint32(): number {
+    if (cursor >= buffer.length) {
+      crypto.getRandomValues(buffer)
+      cursor = 0
+    }
+    return buffer[cursor++] ?? 0
+  }
+
+  return (max: number): number => {
+    const limit = Math.floor(0x100000000 / max) * max
+    let value = nextUint32()
+    while (value >= limit) value = nextUint32()
+    return value % max
+  }
 }
 
 function filterPool(chars: string, excludeAmbiguous: boolean): string {
   return excludeAmbiguous ? chars.replace(AMBIGUOUS, '') : chars
 }
 
-export function generatePassword(options: PasswordOptions): string {
+function getActivePools(options: PasswordOptions): string[] {
   const pools: string[] = []
   if (options.lowercase) pools.push(filterPool(LOWERCASE, options.excludeAmbiguous))
   if (options.uppercase) pools.push(filterPool(UPPERCASE, options.excludeAmbiguous))
   if (options.numbers) pools.push(filterPool(NUMBERS, options.excludeAmbiguous))
   if (options.symbols) pools.push(filterPool(SYMBOLS, options.excludeAmbiguous))
+  return pools.filter((pool) => pool.length > 0)
+}
 
-  const activePools = pools.filter((pool) => pool.length > 0)
+export function getCharacterPoolSize(options: PasswordOptions): number {
+  return getActivePools(options).reduce((total, pool) => total + pool.length, 0)
+}
+
+export function generatePassword(options: PasswordOptions): string {
+  const activePools = getActivePools(options)
   if (activePools.length === 0) {
     throw new Error('Pilih minimal satu jenis karakter.')
   }
 
-  const length = Math.max(4, Math.min(128, Math.floor(options.length)))
+  const length = Math.max(MIN_LENGTH, Math.min(MAX_LENGTH, Math.floor(options.length)))
   const combined = activePools.join('')
+  const randomIndex = createRandomIndex(length * 2)
   const chars: string[] = []
 
   for (const pool of activePools) {
@@ -70,18 +91,12 @@ export function generatePassword(options: PasswordOptions): string {
   return chars.join('')
 }
 
-export function evaluatePasswordStrength(password: string): PasswordStrength {
-  if (!password) {
+export function evaluatePasswordStrength(password: string, poolSize: number): PasswordStrength {
+  if (!password || poolSize <= 1) {
     return { score: 0, label: 'Kosong', entropyBits: 0 }
   }
 
-  let poolSize = 0
-  if (/[a-z]/.test(password)) poolSize += 26
-  if (/[A-Z]/.test(password)) poolSize += 26
-  if (/[0-9]/.test(password)) poolSize += 10
-  if (/[^a-zA-Z0-9]/.test(password)) poolSize += 26
-
-  const entropyBits = poolSize > 0 ? Math.round(password.length * Math.log2(poolSize)) : 0
+  const entropyBits = Math.round(password.length * Math.log2(poolSize))
 
   if (entropyBits < 36) return { score: 1, label: 'Lemah', entropyBits }
   if (entropyBits < 60) return { score: 2, label: 'Cukup', entropyBits }

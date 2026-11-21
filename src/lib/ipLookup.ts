@@ -26,15 +26,59 @@ function asNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null
 }
 
+const IPV4_PATTERN =
+  /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/
+
+const MAX_CACHE_ENTRIES = 50
+const resultCache = new Map<string, IpLookupResult>()
+
+function isValidIpv6(value: string): boolean {
+  if (!value.includes(':')) return false
+  try {
+    new URL(`http://[${value}]/`)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function isValidIpAddress(value: string): boolean {
+  return IPV4_PATTERN.test(value) || isValidIpv6(value)
+}
+
+function rememberResult(key: string, result: IpLookupResult): void {
+  resultCache.delete(key)
+  resultCache.set(key, result)
+  if (resultCache.size > MAX_CACHE_ENTRIES) {
+    const oldestKey = resultCache.keys().next().value
+    if (oldestKey !== undefined) resultCache.delete(oldestKey)
+  }
+}
+
+// Lookups of a specific IP are cached for the session; the visitor's own IP is always re-fetched since it can change (VPN, network switch).
 export async function fetchIpInfo(
   query?: string,
   signal?: AbortSignal,
 ): Promise<IpLookupResult> {
   const trimmed = query?.trim() ?? ''
-  const endpoint = trimmed
-    ? `https://ipwho.is/${encodeURIComponent(trimmed)}`
-    : 'https://ipwho.is/'
+  if (!trimmed) {
+    return requestIpInfo('https://ipwho.is/', signal)
+  }
 
+  if (!isValidIpAddress(trimmed)) {
+    throw new Error('Format alamat IP tidak valid. Contoh: 8.8.8.8 atau 2001:4860:4860::8888.')
+  }
+
+  const cacheKey = trimmed.toLowerCase()
+  const cached = resultCache.get(cacheKey)
+  if (cached) return cached
+
+  const result = await requestIpInfo(`https://ipwho.is/${encodeURIComponent(trimmed)}`, signal)
+  rememberResult(cacheKey, result)
+  return result
+}
+
+async function requestIpInfo(endpoint: string, signal?: AbortSignal): Promise<IpLookupResult> {
   let response: Response
   try {
     response = await fetch(endpoint, { signal })
@@ -53,7 +97,15 @@ export async function fetchIpInfo(
     throw new Error(`Permintaan gagal dengan status HTTP ${response.status}.`)
   }
 
-  const data: unknown = await response.json()
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch (error: unknown) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error
+    }
+    throw new Error('Format respons layanan tidak valid.')
+  }
   if (!isRecord(data)) {
     throw new Error('Format respons layanan tidak valid.')
   }

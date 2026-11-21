@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import ToolLayout from '@/components/layout/ToolLayout.vue'
 import CodeArea from '@/components/ui/CodeArea.vue'
 import { decodeBase64, encodeBase64 } from '@/lib/base64'
+import { debounce } from '@/lib/debounce'
 import meta from './meta'
 
 type Mode = 'encode' | 'decode'
+
+const LARGE_INPUT_CHARS = 50_000
+const LARGE_INPUT_DELAY_MS = 200
 
 const mode = ref<Mode>('encode')
 const input = ref('')
@@ -28,13 +32,28 @@ function process(): void {
   }
 }
 
+const scheduleProcess = debounce(process, LARGE_INPUT_DELAY_MS)
+
 function swap(): void {
+  scheduleProcess.cancel()
+  process()
   const previousOutput = output.value
   mode.value = mode.value === 'encode' ? 'decode' : 'encode'
   input.value = previousOutput
 }
 
-watch([input, mode], process)
+watch([input, mode], () => {
+  if (input.value.length > LARGE_INPUT_CHARS) {
+    scheduleProcess()
+  } else {
+    scheduleProcess.cancel()
+    process()
+  }
+})
+
+onBeforeUnmount(() => {
+  scheduleProcess.cancel()
+})
 </script>
 
 <template>

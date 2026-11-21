@@ -1,14 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import ToolLayout from '@/components/layout/ToolLayout.vue'
 import CodeArea from '@/components/ui/CodeArea.vue'
 import {
-  formatJson,
-  minifyJson,
-  validateJson,
+  runJsonTask,
+  type JsonAction,
   type JsonErrorDetail,
+  type JsonTask,
+  type JsonTaskResult,
 } from '@/lib/jsonFormatter'
+import { createWorkerClient, isAbortError } from '@/lib/workerClient'
 import meta from './meta'
+
+const WORKER_THRESHOLD_CHARS = 200_000
+
+const SUCCESS_MESSAGES: Record<JsonAction, string> = {
+  format: 'JSON valid dan berhasil diformat.',
+  minify: 'JSON valid dan berhasil diminify.',
+  validate: 'JSON valid.',
+}
 
 const SAMPLE_JSON = JSON.stringify(
   {
@@ -26,57 +36,76 @@ const output = ref('')
 const indentOption = ref<'2' | '4' | 'tab'>('2')
 const errorDetail = ref<JsonErrorDetail | null>(null)
 const statusMessage = ref('')
+const processing = ref(false)
+
+const jsonWorker = createWorkerClient<JsonTask, JsonTaskResult>(
+  () => new Worker(new URL('./json.worker.ts', import.meta.url), { type: 'module' }),
+)
+
+let requestCounter = 0
 
 const resolvedIndent = computed<number | '\t'>(() => {
   if (indentOption.value === 'tab') return '\t'
   return Number(indentOption.value)
 })
 
-function handleFormat(): void {
-  const result = formatJson(input.value, resolvedIndent.value)
+function applyResult(action: JsonAction, result: JsonTaskResult): void {
   if (result.ok) {
-    output.value = result.value
+    if (result.value !== null) output.value = result.value
     errorDetail.value = null
-    statusMessage.value = 'JSON valid dan berhasil diformat.'
+    statusMessage.value = SUCCESS_MESSAGES[action]
   } else {
     errorDetail.value = result.error
     statusMessage.value = ''
   }
 }
 
-function handleMinify(): void {
-  const result = minifyJson(input.value)
-  if (result.ok) {
-    output.value = result.value
-    errorDetail.value = null
-    statusMessage.value = 'JSON valid dan berhasil diminify.'
-  } else {
-    errorDetail.value = result.error
-    statusMessage.value = ''
-  }
-}
+async function execute(action: JsonAction): Promise<void> {
+  const task: JsonTask = { action, input: input.value, indent: resolvedIndent.value }
+  const token = ++requestCounter
+  jsonWorker.cancel()
 
-function handleValidate(): void {
-  const result = validateJson(input.value)
-  if (result.ok) {
-    errorDetail.value = null
-    statusMessage.value = 'JSON valid.'
-  } else {
-    errorDetail.value = result.error
+  if (task.input.length < WORKER_THRESHOLD_CHARS) {
+    processing.value = false
+    applyResult(action, runJsonTask(task))
+    return
+  }
+
+  processing.value = true
+  try {
+    const result = await jsonWorker.run(task)
+    if (token === requestCounter) applyResult(action, result)
+  } catch (err: unknown) {
+    if (isAbortError(err) || token !== requestCounter) return
+    errorDetail.value = {
+      message: err instanceof Error ? err.message : 'Gagal memproses JSON.',
+      line: null,
+      column: null,
+      position: null,
+    }
     statusMessage.value = ''
+  } finally {
+    if (token === requestCounter) processing.value = false
   }
 }
 
 function loadSample(): void {
   input.value = SAMPLE_JSON
-  handleFormat()
+  void execute('format')
 }
 
 function handleClear(): void {
+  requestCounter += 1
+  jsonWorker.cancel()
+  processing.value = false
   output.value = ''
   errorDetail.value = null
   statusMessage.value = ''
 }
+
+onBeforeUnmount(() => {
+  jsonWorker.dispose()
+})
 </script>
 
 <template>
@@ -85,25 +114,35 @@ function handleClear(): void {
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="rounded-md bg-accent-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
-          @click="handleFormat"
+          :disabled="processing"
+          class="rounded-md bg-accent-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-60"
+          @click="execute('format')"
         >
           Format
         </button>
         <button
           type="button"
-          class="rounded-md border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
-          @click="handleMinify"
+          :disabled="processing"
+          class="rounded-md border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+          @click="execute('minify')"
         >
           Minify
         </button>
         <button
           type="button"
-          class="rounded-md border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
-          @click="handleValidate"
+          :disabled="processing"
+          class="rounded-md border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+          @click="execute('validate')"
         >
           Validasi
         </button>
+        <span
+          v-if="processing"
+          role="status"
+          class="text-xs text-stone-500 dark:text-stone-400"
+        >
+          Memproses JSON besar...
+        </span>
 
         <label class="ml-auto flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300">
           <span>Indentasi</span>

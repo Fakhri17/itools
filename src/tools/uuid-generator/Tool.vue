@@ -1,26 +1,58 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import ToolLayout from '@/components/layout/ToolLayout.vue'
 import CodeArea from '@/components/ui/CodeArea.vue'
 import CopyButton from '@/components/ui/CopyButton.vue'
-import { generateUuids } from '@/lib/uuid'
+import {
+  MAX_UUID_COUNT,
+  MIN_UUID_COUNT,
+  formatUuid,
+  generateUuids,
+  isValidUuidCount,
+} from '@/lib/uuid'
 import meta from './meta'
 
-const count = ref(5)
+const DEFAULT_COUNT = 5
+
+const count = ref<number | string>(DEFAULT_COUNT)
 const uppercase = ref(false)
 const hyphens = ref(true)
-const uuids = ref<string[]>([])
+const uuids = ref<string[]>(generateUuids(DEFAULT_COUNT))
+
+const countError = computed(() =>
+  isValidUuidCount(count.value)
+    ? ''
+    : `Jumlah harus bilangan bulat ${MIN_UUID_COUNT}–${MAX_UUID_COUNT}.`,
+)
+
+const joinedUuids = computed(() =>
+  uuids.value
+    .map((uuid) => formatUuid(uuid, { uppercase: uppercase.value, hyphens: hyphens.value }))
+    .join('\n'),
+)
 
 function regenerate(): void {
-  uuids.value = generateUuids(count.value, {
-    uppercase: uppercase.value,
-    hyphens: hyphens.value,
-  })
+  uuids.value = generateUuids(uuids.value.length)
 }
 
-const joinedUuids = computed(() => uuids.value.join('\n'))
+function resizeTo(target: number): void {
+  const current = uuids.value.length
+  if (target < current) {
+    uuids.value = uuids.value.slice(0, target)
+  } else if (target > current) {
+    uuids.value = [...uuids.value, ...generateUuids(target - current)]
+  }
+}
 
-regenerate()
+function normalizeCount(): void {
+  if (!isValidUuidCount(count.value)) {
+    count.value = uuids.value.length
+  }
+}
+
+watch(count, (value) => {
+  if (isValidUuidCount(value)) resizeTo(value)
+})
 </script>
 
 <template>
@@ -32,9 +64,18 @@ regenerate()
           <input
             v-model.number="count"
             type="number"
-            min="1"
-            max="100"
-            class="w-28 rounded-md border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100"
+            :min="MIN_UUID_COUNT"
+            :max="MAX_UUID_COUNT"
+            step="1"
+            :aria-invalid="Boolean(countError)"
+            :aria-describedby="countError ? 'uuid-count-error' : undefined"
+            :class="[
+              'w-28 rounded-md border bg-white px-3 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 dark:bg-stone-950 dark:text-stone-100',
+              countError
+                ? 'border-rose-500 focus:border-rose-600 focus:ring-rose-500/20'
+                : 'border-stone-200 focus:border-accent-500 focus:ring-accent-500/20 dark:border-stone-700',
+            ]"
+            @blur="normalizeCount"
           />
         </label>
 
@@ -43,7 +84,6 @@ regenerate()
             v-model="uppercase"
             type="checkbox"
             class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
-            @change="regenerate"
           />
           <span>Huruf besar</span>
         </label>
@@ -53,7 +93,6 @@ regenerate()
             v-model="hyphens"
             type="checkbox"
             class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
-            @change="regenerate"
           />
           <span>Dengan tanda hubung (-)</span>
         </label>
@@ -69,6 +108,15 @@ regenerate()
           </button>
         </div>
       </div>
+
+      <p
+        v-if="countError"
+        id="uuid-count-error"
+        role="alert"
+        class="-mt-2 text-sm text-rose-700 dark:text-rose-300"
+      >
+        {{ countError }} Hasil di bawah tetap {{ uuids.length }} UUID.
+      </p>
 
       <CodeArea
         :model-value="joinedUuids"

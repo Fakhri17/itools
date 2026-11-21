@@ -63,7 +63,9 @@ function parseJsonSyntaxError(input: string, error: unknown): JsonErrorDetail {
   }
 }
 
-export function validateJson(input: string): JsonValidationResult {
+type ParseResult = { ok: true; value: unknown } | { ok: false; error: JsonErrorDetail }
+
+function parseJson(input: string): ParseResult {
   if (!input.trim()) {
     return {
       ok: false,
@@ -77,66 +79,48 @@ export function validateJson(input: string): JsonValidationResult {
   }
 
   try {
-    JSON.parse(input)
-    return { ok: true }
+    return { ok: true, value: JSON.parse(input) as unknown }
   } catch (error: unknown) {
-    return {
-      ok: false,
-      error: parseJsonSyntaxError(input, error),
-    }
+    return { ok: false, error: parseJsonSyntaxError(input, error) }
   }
+}
+
+export function validateJson(input: string): JsonValidationResult {
+  const parsed = parseJson(input)
+  return parsed.ok ? { ok: true } : parsed
 }
 
 export function formatJson(input: string, indent: number | '\t' = 2): JsonResult {
-  if (!input.trim()) {
-    return {
-      ok: false,
-      error: {
-        message: 'Input JSON masih kosong.',
-        line: null,
-        column: null,
-        position: null,
-      },
-    }
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(input)
-    return {
-      ok: true,
-      value: JSON.stringify(parsed, null, indent),
-    }
-  } catch (error: unknown) {
-    return {
-      ok: false,
-      error: parseJsonSyntaxError(input, error),
-    }
-  }
+  const parsed = parseJson(input)
+  return parsed.ok ? { ok: true, value: JSON.stringify(parsed.value, null, indent) } : parsed
 }
 
 export function minifyJson(input: string): JsonResult {
-  if (!input.trim()) {
-    return {
-      ok: false,
-      error: {
-        message: 'Input JSON masih kosong.',
-        line: null,
-        column: null,
-        position: null,
-      },
-    }
-  }
+  const parsed = parseJson(input)
+  return parsed.ok ? { ok: true, value: JSON.stringify(parsed.value) } : parsed
+}
 
-  try {
-    const parsed: unknown = JSON.parse(input)
-    return {
-      ok: true,
-      value: JSON.stringify(parsed),
-    }
-  } catch (error: unknown) {
-    return {
-      ok: false,
-      error: parseJsonSyntaxError(input, error),
+export type JsonAction = 'format' | 'minify' | 'validate'
+
+export interface JsonTask {
+  action: JsonAction
+  input: string
+  indent: number | '\t'
+}
+
+export type JsonTaskResult =
+  | { ok: true; value: string | null }
+  | { ok: false; error: JsonErrorDetail }
+
+export function runJsonTask(task: JsonTask): JsonTaskResult {
+  switch (task.action) {
+    case 'format':
+      return formatJson(task.input, task.indent)
+    case 'minify':
+      return minifyJson(task.input)
+    case 'validate': {
+      const result = validateJson(task.input)
+      return result.ok ? { ok: true, value: null } : result
     }
   }
 }

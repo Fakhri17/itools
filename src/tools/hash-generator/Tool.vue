@@ -1,19 +1,17 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ToolLayout from '@/components/layout/ToolLayout.vue'
 import CodeArea from '@/components/ui/CodeArea.vue'
 import CopyButton from '@/components/ui/CopyButton.vue'
 import FileDrop from '@/components/ui/FileDrop.vue'
-import {
-  HASH_ALGORITHMS,
-  hashFile,
-  hashText,
-  type HashAlgorithm,
-  type HashResults,
-} from '@/lib/hash'
+import { debounce } from '@/lib/debounce'
+import { HASH_ALGORITHMS, hashText, type HashAlgorithm, type HashResults } from '@/lib/hash'
+import { createWorkerClient, isAbortError } from '@/lib/workerClient'
 import meta from './meta'
 
 type InputMode = 'text' | 'file'
+
+const TEXT_HASH_DELAY_MS = 150
 
 const mode = ref<InputMode>('text')
 const textInput = ref('')
@@ -21,6 +19,10 @@ const uppercase = ref(false)
 const loading = ref(false)
 const error = ref('')
 const results = ref<HashResults | null>(null)
+
+const hashWorker = createWorkerClient<File, HashResults>(
+  () => new Worker(new URL('./hash.worker.ts', import.meta.url), { type: 'module' }),
+)
 
 let requestCounter = 0
 
@@ -51,17 +53,22 @@ async function computeTextHash(): Promise<void> {
   }
 }
 
+const scheduleTextHash = debounce(() => void computeTextHash(), TEXT_HASH_DELAY_MS)
+
 async function handleFileSelect(file: File): Promise<void> {
+  hashWorker.cancel()
   const token = ++requestCounter
   error.value = ''
+  results.value = null
   loading.value = true
 
   try {
-    const computedHashes = await hashFile(file)
+    const computedHashes = await hashWorker.run(file)
     if (token === requestCounter) {
       results.value = computedHashes
     }
   } catch (err: unknown) {
+    if (isAbortError(err)) return
     if (token === requestCounter) {
       results.value = null
       error.value = err instanceof Error ? err.message : 'Gagal membaca dan menghitung hash file.'
@@ -73,16 +80,19 @@ async function handleFileSelect(file: File): Promise<void> {
   }
 }
 
-function handleFileClear(): void {
+function resetResults(): void {
   requestCounter += 1
-  results.value = null
+  scheduleTextHash.cancel()
+  hashWorker.cancel()
+  loading.value = false
   error.value = ''
+  results.value = null
 }
 
 function switchMode(nextMode: InputMode): void {
+  if (mode.value === nextMode) return
   mode.value = nextMode
-  error.value = ''
-  results.value = null
+  resetResults()
   if (nextMode === 'text' && textInput.value) {
     void computeTextHash()
   }
@@ -99,10 +109,19 @@ const formattedResults = computed<Array<{ algorithm: HashAlgorithm; value: strin
   })
 })
 
-watch(textInput, () => {
-  if (mode.value === 'text') {
+watch(textInput, (value) => {
+  if (mode.value !== 'text') return
+  if (value) {
+    scheduleTextHash()
+  } else {
+    scheduleTextHash.cancel()
     void computeTextHash()
   }
+})
+
+onBeforeUnmount(() => {
+  scheduleTextHash.cancel()
+  hashWorker.dispose()
 })
 </script>
 
@@ -168,7 +187,7 @@ watch(textInput, () => {
         v-else
         :disabled="loading"
         @select="handleFileSelect"
-        @clear="handleFileClear"
+        @clear="resetResults"
       />
 
       <div

@@ -4,23 +4,30 @@ export type HashAlgorithm = (typeof HASH_ALGORITHMS)[number]
 
 export type HashResults = Record<HashAlgorithm, string>
 
+// Web Crypto has no streaming digest, so the whole file must fit in memory.
+export const MAX_HASH_FILE_SIZE = 1024 * 1024 * 1024
+
+const HEX_TABLE = Array.from({ length: 256 }, (_, byte) => byte.toString(16).padStart(2, '0'))
+
+const textEncoder = new TextEncoder()
+
 function bufferToHex(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer)
   let hex = ''
   for (const byte of bytes) {
-    hex += byte.toString(16).padStart(2, '0')
+    hex += HEX_TABLE[byte]
   }
   return hex
 }
 
-export async function hashBuffer(buffer: ArrayBuffer): Promise<HashResults> {
+export async function hashBuffer(data: BufferSource): Promise<HashResults> {
   if (!globalThis.crypto?.subtle) {
     throw new Error('Web Crypto API tidak tersedia di lingkungan browser ini.')
   }
 
   const entries = await Promise.all(
     HASH_ALGORITHMS.map(async (algorithm) => {
-      const digest = await crypto.subtle.digest(algorithm, buffer)
+      const digest = await crypto.subtle.digest(algorithm, data)
       return [algorithm, bufferToHex(digest)] as const
     }),
   )
@@ -29,11 +36,20 @@ export async function hashBuffer(buffer: ArrayBuffer): Promise<HashResults> {
 }
 
 export async function hashText(text: string): Promise<HashResults> {
-  const encoded = new TextEncoder().encode(text)
-  return hashBuffer(encoded.buffer.slice(encoded.byteOffset, encoded.byteOffset + encoded.byteLength))
+  return hashBuffer(textEncoder.encode(text))
 }
 
 export async function hashFile(file: File): Promise<HashResults> {
-  const buffer = await file.arrayBuffer()
+  if (file.size > MAX_HASH_FILE_SIZE) {
+    throw new Error('File terlalu besar. Ukuran maksimal yang bisa di-hash adalah 1 GB.')
+  }
+
+  let buffer: ArrayBuffer
+  try {
+    buffer = await file.arrayBuffer()
+  } catch {
+    throw new Error('Gagal membaca file. Pastikan file masih ada dan bisa diakses.')
+  }
+
   return hashBuffer(buffer)
 }
