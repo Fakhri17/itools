@@ -13,6 +13,12 @@ const emit = defineEmits<{
 
 const route = useRoute()
 
+const linkBase =
+  '-ml-px flex items-center justify-between border-l-2 py-1.5 pr-1 pl-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500'
+const linkActive = 'border-accent-600 font-semibold text-stone-950 dark:border-accent-400 dark:text-white'
+const linkIdle =
+  'border-transparent text-stone-600 hover:border-stone-400 hover:text-stone-950 dark:text-stone-400 dark:hover:border-stone-500 dark:hover:text-white'
+
 function handleKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape' && props.open) {
     emit('close')
@@ -41,7 +47,7 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs lg:hidden"
+      class="fixed inset-0 z-40 bg-stone-950/40 lg:hidden"
       aria-hidden="true"
       @click="emit('close')"
     />
@@ -50,68 +56,60 @@ onBeforeUnmount(() => {
   <aside
     aria-label="Navigasi kategori"
     :class="[
-      'fixed inset-y-0 left-0 z-50 w-64 shrink-0 transform border-r border-slate-200 bg-white p-4 transition-transform duration-200 lg:static lg:z-auto lg:block lg:translate-x-0 lg:border-r-0 lg:bg-transparent lg:p-0 dark:border-slate-800 dark:bg-slate-950 lg:dark:bg-transparent',
+      'fixed inset-y-0 left-0 z-50 w-72 shrink-0 transform border-r border-stone-900/10 bg-paper px-5 py-6 transition-transform duration-200 lg:static lg:z-auto lg:block lg:w-52 lg:translate-x-0 lg:border-r-0 lg:bg-transparent lg:p-0 dark:border-white/10 dark:bg-stone-950 lg:dark:bg-transparent',
       open ? 'translate-x-0' : '-translate-x-full',
     ]"
   >
-    <div class="mb-4 flex items-center justify-between lg:hidden">
-      <span class="text-base font-bold text-slate-900 dark:text-white">Kategori</span>
+    <div class="mb-6 flex items-center justify-between lg:hidden">
+      <span class="font-display text-xl font-bold tracking-tight text-stone-950 dark:text-white">Menu</span>
       <button
         type="button"
         aria-label="Tutup menu kategori"
-        class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+        class="inline-flex size-9 items-center justify-center rounded-md text-stone-600 hover:bg-stone-900/5 focus-visible:outline-2 focus-visible:outline-accent-500 dark:text-stone-300 dark:hover:bg-white/10"
         @click="emit('close')"
       >
-        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-          <path
-            d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
-          />
-        </svg>
+        <i class="bi bi-x-lg leading-none" aria-hidden="true" />
       </button>
     </div>
 
-    <nav class="sticky top-22 flex flex-col gap-1">
-      <RouterLink
-        to="/"
-        :class="[
-          'flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500',
-          route.name === 'home'
-            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900',
-        ]"
-      >
-        <span class="flex items-center gap-2.5">
-          <i class="bi bi-grid text-base leading-none" aria-hidden="true" />
-          <span>Semua Tools</span>
-        </span>
-        <span class="text-xs text-slate-500 dark:text-slate-400">{{ tools.length }}</span>
-      </RouterLink>
+    <nav class="sticky top-26 flex flex-col">
+      <div class="flex flex-col border-l border-stone-300 dark:border-stone-800">
+        <RouterLink
+          to="/"
+          :class="[linkBase, route.name === 'home' ? linkActive : linkIdle]"
+        >
+          <span>Semua tools</span>
+          <span class="font-mono text-xs tabular-nums text-stone-400 dark:text-stone-500">
+            {{ tools.length }}
+          </span>
+        </RouterLink>
+      </div>
 
       <p
-        class="mt-4 mb-1 px-3 text-xs font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500"
+        class="mt-7 mb-2 font-mono text-[11px] font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
       >
         Kategori
       </p>
 
-      <RouterLink
-        v-for="cat in categories"
-        :key="cat.id"
-        :to="`/kategori/${cat.id}`"
-        :class="[
-          'flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500',
-          route.name === 'category' && route.params.category === cat.id
-            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900',
-        ]"
-      >
-        <span class="flex items-center gap-2.5">
-          <i :class="['bi', cat.icon, 'text-base leading-none']" aria-hidden="true" />
-          <span>{{ cat.name }}</span>
-        </span>
-        <span class="text-xs text-slate-500 dark:text-slate-400">
-          {{ getToolsByCategory(cat.id).length }}
-        </span>
-      </RouterLink>
+      <div class="flex flex-col border-l border-stone-300 dark:border-stone-800">
+        <RouterLink
+          v-for="cat in categories"
+          :key="cat.id"
+          :to="`/kategori/${cat.id}`"
+          :class="[
+            linkBase,
+            route.name === 'category' && route.params.category === cat.id ? linkActive : linkIdle,
+          ]"
+        >
+          <span class="flex items-center gap-2.5">
+            <i :class="['bi', cat.icon, 'text-[15px] leading-none']" aria-hidden="true" />
+            <span>{{ cat.name }}</span>
+          </span>
+          <span class="font-mono text-xs tabular-nums text-stone-400 dark:text-stone-500">
+            {{ getToolsByCategory(cat.id).length }}
+          </span>
+        </RouterLink>
+      </div>
     </nav>
   </aside>
 </template>

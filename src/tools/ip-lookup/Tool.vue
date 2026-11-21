@@ -58,20 +58,20 @@ onBeforeUnmount(() => {
           type="text"
           placeholder="Masukkan alamat IP (kosongkan untuk IP kamu sendiri)"
           aria-label="Alamat IP"
-          class="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
+          class="flex-1 rounded-md border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-500"
         />
         <div class="flex gap-2">
           <button
             type="submit"
             :disabled="loading"
-            class="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
+            class="flex-1 rounded-md bg-accent-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
           >
             {{ loading ? 'Memeriksa...' : 'Cek IP' }}
           </button>
           <button
             type="button"
             :disabled="loading"
-            class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            class="rounded-md border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:opacity-60 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
             @click="handleCheckMyIp"
           >
             IP Saya
@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
       <div
         v-if="error"
         role="alert"
-        class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
+        class="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
       >
         {{ error }}
       </div>
@@ -95,17 +95,17 @@ onBeforeUnmount(() => {
         <div
           v-for="index in 6"
           :key="index"
-          class="h-18 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800"
+          class="h-18 animate-pulse rounded-md bg-stone-100 dark:bg-stone-800"
         />
       </div>
 
       <div v-else-if="result" class="flex flex-col gap-4">
         <div
-          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-stone-200 bg-stone-50 p-4 dark:border-stone-800 dark:bg-stone-950/60"
         >
           <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Alamat IP</p>
-            <p class="mt-0.5 font-mono text-2xl font-bold text-slate-900 dark:text-white">
+            <p class="text-xs font-medium text-stone-500 dark:text-stone-400">Alamat IP</p>
+            <p class="mt-0.5 font-mono text-2xl font-bold text-stone-900 dark:text-white">
               {{ result.ip }}
             </p>
           </div>
@@ -113,52 +113,52 @@ onBeforeUnmount(() => {
         </div>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div class="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
-            <dt class="text-xs text-slate-500 dark:text-slate-400">Negara</dt>
-            <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
+          <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
+            <dt class="text-xs text-stone-500 dark:text-stone-400">Negara</dt>
+            <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.country }}
-              <span v-if="result.countryCode" class="text-xs text-slate-500">
+              <span v-if="result.countryCode" class="text-xs text-stone-500">
                 ({{ result.countryCode }})
               </span>
             </dd>
           </div>
-          <div class="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
-            <dt class="text-xs text-slate-500 dark:text-slate-400">Kota / Wilayah</dt>
-            <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
+          <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
+            <dt class="text-xs text-stone-500 dark:text-stone-400">Kota / Wilayah</dt>
+            <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.city }}<span v-if="result.region !== '-'">, {{ result.region }}</span>
             </dd>
           </div>
-          <div class="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
-            <dt class="text-xs text-slate-500 dark:text-slate-400">ISP</dt>
-            <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
+          <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
+            <dt class="text-xs text-stone-500 dark:text-stone-400">ISP</dt>
+            <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.isp }}
             </dd>
           </div>
-          <div class="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
-            <dt class="text-xs text-slate-500 dark:text-slate-400">Zona Waktu</dt>
-            <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
+          <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
+            <dt class="text-xs text-stone-500 dark:text-stone-400">Zona Waktu</dt>
+            <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.timezone }}
-              <span v-if="result.timezoneUtc" class="text-xs text-slate-500">
+              <span v-if="result.timezoneUtc" class="text-xs text-stone-500">
                 (UTC{{ result.timezoneUtc }})
               </span>
             </dd>
           </div>
-          <div class="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
-            <dt class="text-xs text-slate-500 dark:text-slate-400">Organisasi / ASN</dt>
-            <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
+          <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
+            <dt class="text-xs text-stone-500 dark:text-stone-400">Organisasi / ASN</dt>
+            <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.org }}
-              <span v-if="result.asn !== null" class="text-xs text-slate-500">
+              <span v-if="result.asn !== null" class="text-xs text-stone-500">
                 (AS{{ result.asn }})
               </span>
             </dd>
           </div>
-          <div class="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
-            <dt class="text-xs text-slate-500 dark:text-slate-400">Tipe / Koordinat</dt>
-            <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
+          <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
+            <dt class="text-xs text-stone-500 dark:text-stone-400">Tipe / Koordinat</dt>
+            <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.type }}
               <span
                 v-if="result.latitude !== null && result.longitude !== null"
-                class="text-xs text-slate-500"
+                class="text-xs text-stone-500"
               >
                 ({{ result.latitude.toFixed(4) }}, {{ result.longitude.toFixed(4) }})
               </span>

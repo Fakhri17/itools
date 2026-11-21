@@ -50,12 +50,12 @@ function handleClear(): void {
       <label
         v-if="label"
         :for="textareaId"
-        class="text-sm font-medium text-slate-700 dark:text-slate-200"
+        class="text-sm font-semibold text-stone-800 dark:text-stone-200"
       >
         {{ label }}
       </label>
       <div class="ml-auto flex items-center gap-1.5">
-        <span class="text-xs text-slate-500 dark:text-slate-400">
+        <span class="mr-1 font-mono text-xs tabular-nums text-stone-500 dark:text-stone-400">
           {{ charCount.toLocaleString('id-ID') }} karakter
         </span>
         <CopyButton v-if="showCopy" :text="modelValue" />
@@ -63,7 +63,7 @@ function handleClear(): void {
           v-if="showClear && !readonly"
           type="button"
           :disabled="!modelValue"
-          class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          class="inline-flex h-7 items-center rounded-md border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 transition-colors enabled:hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:enabled:hover:border-stone-400"
           @click="handleClear"
         >
           Hapus
@@ -78,11 +78,11 @@ function handleClear(): void {
       :rows="rows"
       spellcheck="false"
       :class="[
-        'w-full rounded-xl border bg-white p-3.5 font-mono text-sm leading-relaxed text-slate-900 transition placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500',
-        readonly ? 'bg-slate-50 dark:bg-slate-900/60' : '',
+        'w-full rounded-md border p-3.5 font-mono text-[13px] leading-relaxed text-stone-900 transition placeholder:text-stone-400 focus:ring-3 focus:outline-none dark:text-stone-100 dark:placeholder:text-stone-500',
+        readonly ? 'bg-stone-50 dark:bg-stone-950/50' : 'bg-white dark:bg-stone-950',
         error
-          ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 dark:border-rose-600'
-          : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-slate-700',
+          ? 'border-rose-500 focus:border-rose-600 focus:ring-rose-500/15'
+          : 'border-stone-300 focus:border-accent-600 focus:ring-accent-500/15 dark:border-stone-700 dark:focus:border-accent-400',
       ]"
       @input="onInput"
     />

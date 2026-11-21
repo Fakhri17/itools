@@ -1,3 +1,41 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-paper: #f4f1ea;
+
+  --color-accent-50: oklch(0.97 0.02 45);
+  --color-accent-100: oklch(0.94 0.045 45);
+  --color-accent-200: oklch(0.88 0.085 44);
+  --color-accent-300: oklch(0.8 0.13 43);
+  --color-accent-400: oklch(0.72 0.17 41);
+  --color-accent-500: oklch(0.65 0.19 39);
+  --color-accent-600: oklch(0.55 0.185 37);
+  --color-accent-700: oklch(0.48 0.16 36);
+  --color-accent-800: oklch(0.42 0.135 36);
+  --color-accent-900: oklch(0.36 0.11 36);
+  --color-accent-950: oklch(0.25 0.075 36);
+}
+
+@layer base {
+  :root {
+    accent-color: var(--color-accent-600);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-200);
+    color: var(--color-stone-950);
+  }
+}

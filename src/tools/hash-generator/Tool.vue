@@ -113,17 +113,17 @@ watch(textInput, () => {
         <div
           role="tablist"
           aria-label="Sumber input hash"
-          class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800"
+          class="inline-flex rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
             type="button"
             role="tab"
             :aria-selected="mode === 'text'"
             :class="[
-              'rounded-lg px-3.5 py-1.5 text-sm font-medium transition',
+              'rounded-md px-3.5 py-1.5 text-sm font-medium transition',
               mode === 'text'
-                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
+                ? 'bg-white text-stone-900 shadow-xs dark:bg-stone-900 dark:text-white'
+                : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white',
             ]"
             @click="switchMode('text')"
           >
@@ -134,10 +134,10 @@ watch(textInput, () => {
             role="tab"
             :aria-selected="mode === 'file'"
             :class="[
-              'rounded-lg px-3.5 py-1.5 text-sm font-medium transition',
+              'rounded-md px-3.5 py-1.5 text-sm font-medium transition',
               mode === 'file'
-                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
+                ? 'bg-white text-stone-900 shadow-xs dark:bg-stone-900 dark:text-white'
+                : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white',
             ]"
             @click="switchMode('file')"
           >
@@ -145,11 +145,11 @@ watch(textInput, () => {
           </button>
         </div>
 
-        <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+        <label class="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300">
           <input
             v-model="uppercase"
             type="checkbox"
-            class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
           />
           <span>Huruf besar (HEX)</span>
         </label>
@@ -174,12 +174,12 @@ watch(textInput, () => {
       <div
         v-if="error"
         role="alert"
-        class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
+        class="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
       >
         {{ error }}
       </div>
 
-      <div v-if="loading" class="text-sm text-slate-500 dark:text-slate-400">
+      <div v-if="loading" class="text-sm text-stone-500 dark:text-stone-400">
         Menghitung hash...
       </div>
 
@@ -187,15 +187,15 @@ watch(textInput, () => {
         <div
           v-for="item in formattedResults"
           :key="item.algorithm"
-          class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60"
+          class="rounded-md border border-stone-200 bg-stone-50 p-3.5 dark:border-stone-800 dark:bg-stone-950/60"
         >
           <div class="mb-1.5 flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span class="text-xs font-semibold text-stone-600 dark:text-stone-300">
               {{ item.algorithm }}
             </span>
             <CopyButton :text="item.value" />
           </div>
-          <p class="break-all font-mono text-xs leading-relaxed text-slate-900 dark:text-slate-100">
+          <p class="break-all font-mono text-xs leading-relaxed text-stone-900 dark:text-stone-100">
             {{ item.value }}
           </p>
         </div>

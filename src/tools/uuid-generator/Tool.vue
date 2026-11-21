@@ -27,32 +27,32 @@ regenerate()
   <ToolLayout :meta="meta">
     <div class="flex flex-col gap-5">
       <div class="flex flex-wrap items-end gap-4">
-        <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+        <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700 dark:text-stone-200">
           <span>Jumlah (1–100)</span>
           <input
             v-model.number="count"
             type="number"
             min="1"
             max="100"
-            class="w-28 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            class="w-28 rounded-md border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100"
           />
         </label>
 
-        <label class="flex items-center gap-2 py-2 text-sm text-slate-700 dark:text-slate-300">
+        <label class="flex items-center gap-2 py-2 text-sm text-stone-700 dark:text-stone-300">
           <input
             v-model="uppercase"
             type="checkbox"
-            class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
             @change="regenerate"
           />
           <span>Huruf besar</span>
         </label>
 
-        <label class="flex items-center gap-2 py-2 text-sm text-slate-700 dark:text-slate-300">
+        <label class="flex items-center gap-2 py-2 text-sm text-stone-700 dark:text-stone-300">
           <input
             v-model="hyphens"
             type="checkbox"
-            class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
             @change="regenerate"
           />
           <span>Dengan tanda hubung (-)</span>
@@ -62,7 +62,7 @@ regenerate()
           <CopyButton :text="joinedUuids" label="Salin Semua" size="md" />
           <button
             type="button"
-            class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            class="rounded-md bg-accent-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
             @click="regenerate"
           >
             Generate Ulang

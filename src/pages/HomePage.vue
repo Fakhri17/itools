@@ -45,58 +45,90 @@ const categorizedGroups = computed(() =>
 </script>
 
 <template>
-  <div class="flex flex-col gap-8">
+  <div class="flex flex-col gap-12">
     <section
       v-if="!normalizedQuery"
-      class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+      class="flex flex-col gap-5 border-b border-stone-300/80 pb-10 dark:border-stone-800"
     >
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-        Tools Internet Gratis di Browser
+      <p
+        class="font-mono text-xs font-medium tracking-[0.14em] text-accent-700 uppercase dark:text-accent-400"
+      >
+        {{ tools.length }} tools &middot; gratis &middot; tanpa login
+      </p>
+      <h1
+        class="max-w-3xl text-4xl leading-[1.05] font-bold text-stone-950 sm:text-5xl lg:text-[3.5rem] dark:text-white"
+      >
+        Alat kecil untuk kerjaan harian, langsung di browser.
       </h1>
-      <p class="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
-        Kumpulan alat bantu cepat untuk developer dan kebutuhan harian. Sebagian besar berjalan 100%
-        offline langsung di browser tanpa mengirim data ke server.
+      <p class="max-w-2xl text-base leading-relaxed text-stone-600 sm:text-lg dark:text-stone-400">
+        Format JSON, buat hash dan kata sandi, cek IP, dan lainnya. Sebagian besar tools berjalan di
+        perangkatmu sendiri tanpa mengirim data ke server.
       </p>
     </section>
 
-    <section v-if="normalizedQuery" class="flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-lg font-semibold text-slate-900 dark:text-white">
-          Hasil pencarian untuk "{{ toolsStore.searchQuery.trim() }}" ({{ filteredTools.length }})
-        </h1>
+    <section v-if="normalizedQuery" class="flex flex-col gap-5">
+      <div
+        class="flex flex-wrap items-end justify-between gap-3 border-b border-stone-300/80 pb-4 dark:border-stone-800"
+      >
+        <div>
+          <p class="font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
+            {{ filteredTools.length }} hasil
+          </p>
+          <h1 class="mt-1 text-2xl font-bold text-stone-950 dark:text-white">
+            &ldquo;{{ toolsStore.searchQuery.trim() }}&rdquo;
+          </h1>
+        </div>
         <button
           type="button"
-          class="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          class="rounded-sm text-sm font-medium text-stone-700 underline decoration-stone-300 underline-offset-4 hover:text-accent-700 hover:decoration-accent-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-stone-300 dark:decoration-stone-600 dark:hover:text-accent-400"
           @click="toolsStore.clearSearch()"
         >
           Reset pencarian
         </button>
       </div>
 
-      <div v-if="filteredTools.length > 0" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div
+        v-if="filteredTools.length > 0"
+        class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
+      >
         <ToolCard v-for="tool in filteredTools" :key="tool.slug" :tool="tool" />
       </div>
       <div
         v-else
-        class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900"
+        class="flex flex-col items-center gap-2 rounded-lg border border-dashed border-stone-400 px-6 py-12 text-center dark:border-stone-700"
       >
-        <p class="text-sm text-slate-600 dark:text-slate-400">
+        <i class="bi bi-search text-2xl leading-none text-stone-400" aria-hidden="true" />
+        <p class="text-sm text-stone-600 dark:text-stone-400">
           Tidak ada tool yang cocok dengan kata kunci tersebut.
         </p>
       </div>
     </section>
 
     <template v-else>
-      <section v-if="recentTools.length > 0" class="flex flex-col gap-3">
-        <h2 class="text-base font-semibold text-slate-900 dark:text-white">Terakhir dipakai</h2>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <section v-if="recentTools.length > 0" class="flex flex-col gap-4">
+        <div class="flex items-center gap-3">
+          <h2
+            class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
+          >
+            Terakhir dipakai
+          </h2>
+          <span class="h-px flex-1 bg-stone-300/80 dark:bg-stone-800" aria-hidden="true" />
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <ToolCard v-for="tool in recentTools" :key="tool.slug" :tool="tool" />
         </div>
       </section>
 
-      <section v-if="favoriteTools.length > 0" class="flex flex-col gap-3">
-        <h2 class="text-base font-semibold text-slate-900 dark:text-white">Favorit</h2>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <section v-if="favoriteTools.length > 0" class="flex flex-col gap-4">
+        <div class="flex items-center gap-3">
+          <h2
+            class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
+          >
+            Favorit
+          </h2>
+          <span class="h-px flex-1 bg-stone-300/80 dark:bg-stone-800" aria-hidden="true" />
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <ToolCard v-for="tool in favoriteTools" :key="tool.slug" :tool="tool" />
         </div>
       </section>
@@ -104,21 +136,29 @@ const categorizedGroups = computed(() =>
       <section
         v-for="group in categorizedGroups"
         :key="group.category.id"
-        class="flex flex-col gap-3"
+        class="flex flex-col gap-4"
       >
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
-            <i :class="['bi', group.category.icon, 'text-slate-500 dark:text-slate-400']" aria-hidden="true" />
+        <div
+          class="flex items-end justify-between gap-3 border-b border-stone-300/80 pb-3 dark:border-stone-800"
+        >
+          <h2 class="flex items-baseline gap-2.5 text-xl font-bold text-stone-950 dark:text-white">
             <span>{{ group.category.name }}</span>
+            <span class="font-mono text-xs font-normal tracking-normal text-stone-400 tabular-nums">
+              {{ String(group.items.length).padStart(2, '0') }}
+            </span>
           </h2>
           <RouterLink
             :to="`/kategori/${group.category.id}`"
-            class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            class="group inline-flex items-center gap-1 rounded-sm text-sm font-medium text-stone-600 hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-stone-400 dark:hover:text-accent-400"
           >
             Lihat semua
+            <i
+              class="bi bi-arrow-right text-xs leading-none transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </RouterLink>
         </div>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <ToolCard v-for="tool in group.items" :key="tool.slug" :tool="tool" />
         </div>
       </section>

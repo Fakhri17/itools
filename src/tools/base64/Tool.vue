@@ -44,17 +44,17 @@ watch([input, mode], process)
         <div
           role="tablist"
           aria-label="Mode Base64"
-          class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800"
+          class="inline-flex rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
             type="button"
             role="tab"
             :aria-selected="mode === 'encode'"
             :class="[
-              'rounded-lg px-3.5 py-1.5 text-sm font-medium transition',
+              'rounded-md px-3.5 py-1.5 text-sm font-medium transition',
               mode === 'encode'
-                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
+                ? 'bg-white text-stone-900 shadow-xs dark:bg-stone-900 dark:text-white'
+                : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white',
             ]"
             @click="mode = 'encode'"
           >
@@ -65,10 +65,10 @@ watch([input, mode], process)
             role="tab"
             :aria-selected="mode === 'decode'"
             :class="[
-              'rounded-lg px-3.5 py-1.5 text-sm font-medium transition',
+              'rounded-md px-3.5 py-1.5 text-sm font-medium transition',
               mode === 'decode'
-                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
+                ? 'bg-white text-stone-900 shadow-xs dark:bg-stone-900 dark:text-white'
+                : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white',
             ]"
             @click="mode = 'decode'"
           >
@@ -79,7 +79,7 @@ watch([input, mode], process)
         <button
           type="button"
           :disabled="!output"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          class="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
           @click="swap"
         >
           Tukar Input & Hasil
@@ -89,7 +89,7 @@ watch([input, mode], process)
       <div
         v-if="error"
         role="alert"
-        class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
+        class="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
       >
         {{ error }}
       </div>

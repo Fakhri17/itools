@@ -17,37 +17,38 @@ const favorite = computed(() => toolsStore.isFavorite(props.meta.slug))
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-      <RouterLink to="/" class="hover:text-indigo-600 dark:hover:text-indigo-400">Beranda</RouterLink>
-      <span aria-hidden="true">/</span>
-      <RouterLink
-        v-if="category"
-        :to="`/kategori/${category.id}`"
-        class="hover:text-indigo-600 dark:hover:text-indigo-400"
+  <div class="flex flex-col gap-8">
+    <header class="flex flex-col gap-5">
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 font-mono text-xs text-stone-500 dark:text-stone-400"
       >
-        {{ category.name }}
-      </RouterLink>
-      <span v-if="category" aria-hidden="true">/</span>
-      <span class="font-medium text-slate-700 dark:text-slate-200">{{ meta.name }}</span>
-    </nav>
+        <RouterLink to="/" class="hover:text-accent-700 dark:hover:text-accent-400">Beranda</RouterLink>
+        <span aria-hidden="true" class="text-stone-300 dark:text-stone-600">/</span>
+        <RouterLink
+          v-if="category"
+          :to="`/kategori/${category.id}`"
+          class="hover:text-accent-700 dark:hover:text-accent-400"
+        >
+          {{ category.name }}
+        </RouterLink>
+        <span v-if="category" aria-hidden="true" class="text-stone-300 dark:text-stone-600">/</span>
+        <span class="text-stone-800 dark:text-stone-200" aria-current="page">{{ meta.name }}</span>
+      </nav>
 
-    <section
-      class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900"
-    >
-      <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="flex items-start gap-3.5">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex min-w-0 items-start gap-4">
           <span
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-xl text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            class="flex size-12 shrink-0 items-center justify-center rounded-md bg-stone-950 text-xl text-paper dark:bg-stone-100 dark:text-stone-950"
             aria-hidden="true"
           >
             <i :class="['bi', meta.icon, 'leading-none']" />
           </span>
-          <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <div class="min-w-0">
+            <h1 class="text-3xl leading-tight font-bold text-stone-950 sm:text-4xl dark:text-white">
               {{ meta.name }}
             </h1>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p class="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-stone-600 dark:text-stone-400">
               {{ meta.description }}
             </p>
           </div>
@@ -56,34 +57,35 @@ const favorite = computed(() => toolsStore.isFavorite(props.meta.slug))
         <button
           type="button"
           :aria-pressed="favorite"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          :class="[
+            'inline-flex h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+            favorite
+              ? 'border-accent-600 bg-accent-50 text-accent-800 dark:border-accent-400 dark:bg-accent-950/50 dark:text-accent-200'
+              : 'border-stone-300 text-stone-800 hover:border-stone-900 dark:border-stone-700 dark:text-stone-200 dark:hover:border-stone-400',
+          ]"
           @click="toolsStore.toggleFavorite(meta.slug)"
         >
-          <svg
-            class="h-4 w-4"
-            :class="favorite ? 'fill-amber-400 text-amber-400' : 'fill-none'"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="1.75"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"
-            />
-          </svg>
+          <i :class="['bi leading-none', favorite ? 'bi-star-fill' : 'bi-star']" aria-hidden="true" />
           <span>{{ favorite ? 'Difavoritkan' : 'Favorit' }}</span>
         </button>
       </div>
+    </header>
 
-      <div class="mt-6 border-t border-slate-100 pt-6 dark:border-slate-800">
-        <slot />
-      </div>
+    <section
+      class="rounded-lg border border-stone-300/80 bg-white p-4 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
+    >
+      <slot />
     </section>
 
-    <section v-if="relatedTools.length > 0" class="flex flex-col gap-3">
-      <h2 class="text-base font-semibold text-slate-900 dark:text-white">Tools terkait</h2>
+    <section v-if="relatedTools.length > 0" class="flex flex-col gap-4">
+      <div class="flex items-center gap-3">
+        <h2
+          class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
+        >
+          Tools terkait
+        </h2>
+        <span class="h-px flex-1 bg-stone-300/80 dark:bg-stone-800" aria-hidden="true" />
+      </div>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <ToolCard v-for="item in relatedTools" :key="item.slug" :tool="item" />
       </div>
