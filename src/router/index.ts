@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { getCategoryById, tools } from '@/registry'
+import { getCategoryById, getToolBySlug, tools } from '@/registry'
+import { applyPageSeo, toAbsoluteUrl } from '@/lib/seo'
 import { useToolsStore } from '@/stores/tools'
 
 declare module 'vue-router' {
@@ -7,6 +8,7 @@ declare module 'vue-router' {
     title?: string
     description?: string
     toolSlug?: string
+    noindex?: boolean
   }
 }
 
@@ -48,6 +50,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       title: 'Halaman Tidak Ditemukan — itools',
       description: 'Halaman atau tool yang kamu cari tidak ditemukan.',
+      noindex: true,
     },
   },
 ]
@@ -60,19 +63,29 @@ const router = createRouter({
   },
 })
 
-function updateMetaDescription(content: string): void {
-  let tag = document.querySelector('meta[name="description"]')
-  if (!tag) {
-    tag = document.createElement('meta')
-    tag.setAttribute('name', 'description')
-    document.head.appendChild(tag)
+function buildToolJsonLd(slug: string, path: string): Record<string, unknown> | null {
+  const tool = getToolBySlug(slug)
+  if (!tool) {
+    return null
   }
-  tag.setAttribute('content', content)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: tool.name,
+    description: tool.description,
+    url: toAbsoluteUrl(path),
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    inLanguage: 'id',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
+  }
 }
 
 router.afterEach((to) => {
   let title = to.meta.title ?? DEFAULT_TITLE
   let description = to.meta.description ?? DEFAULT_DESCRIPTION
+  let noindex = to.meta.noindex === true
 
   if (to.name === 'category') {
     const categoryId = typeof to.params.category === 'string' ? to.params.category : ''
@@ -83,11 +96,17 @@ router.afterEach((to) => {
     } else {
       title = 'Kategori Tidak Ditemukan — itools'
       description = 'Kategori tool yang kamu cari tidak ditemukan.'
+      noindex = true
     }
   }
 
-  document.title = title
-  updateMetaDescription(description)
+  applyPageSeo({
+    title,
+    description,
+    path: to.path,
+    noindex,
+    jsonLd: typeof to.meta.toolSlug === 'string' ? buildToolJsonLd(to.meta.toolSlug, to.path) : null,
+  })
 
   if (typeof to.meta.toolSlug === 'string') {
     const toolsStore = useToolsStore()
