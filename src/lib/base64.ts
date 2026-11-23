@@ -69,3 +69,26 @@ export function decodeBase64(encoded: string): string {
     throw new Error('Hasil decode tidak berupa teks UTF-8 yang valid.')
   }
 }
+
+export function base64UrlToBytes(encoded: string): Uint8Array<ArrayBuffer> {
+  const normalized = encoded.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '')
+  if (normalized.length % 4 === 1) {
+    throw new Error('Input bukan string Base64URL yang valid.')
+  }
+
+  const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4)
+  try {
+    return new Uint8Array(base64ToBytes(padded))
+  } catch {
+    throw new Error('Input bukan string Base64URL yang valid.')
+  }
+}
+
+export function decodeBase64Url(encoded: string): string {
+  const bytes = base64UrlToBytes(encoded)
+  try {
+    return utf8Decoder.decode(bytes)
+  } catch {
+    throw new Error('Hasil decode tidak berupa teks UTF-8 yang valid.')
+  }
+}
