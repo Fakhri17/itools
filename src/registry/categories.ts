@@ -31,6 +31,12 @@ export const categories: readonly CategoryMeta[] = [
     description: 'Tools konversi encoding dan format data secara instan.',
     icon: 'bi-arrow-left-right',
   },
+  {
+    id: 'image',
+    name: 'Gambar',
+    description: 'Tools untuk mengompres, mengubah ukuran, dan mengonversi gambar.',
+    icon: 'bi-image',
+  },
 ] as const
 
 const categoryMap = new Map<string, CategoryMeta>(categories.map((cat) => [cat.id, cat]))

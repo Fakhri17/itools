@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 
-export type CategoryId = 'network' | 'developer' | 'text' | 'security' | 'converter'
+export type CategoryId = 'network' | 'developer' | 'text' | 'security' | 'converter' | 'image'
 
 export interface CategoryMeta {
   id: CategoryId
