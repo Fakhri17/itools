@@ -20,7 +20,7 @@ function getNativeFromBase64(): NativeBase64Constructor['fromBase64'] | null {
   return typeof ctor.fromBase64 === 'function' ? ctor.fromBase64.bind(Uint8Array) : null
 }
 
-function bytesToBase64(bytes: Uint8Array): string {
+export function bytesToBase64(bytes: Uint8Array): string {
   if (hasNativeToBase64(bytes)) {
     return bytes.toBase64()
   }
