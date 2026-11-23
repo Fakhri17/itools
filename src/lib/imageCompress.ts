@@ -30,9 +30,12 @@ const EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
 }
 
-export interface CompressOptions {
+export interface EncodeOptions {
   format: OutputFormat
   quality: number
+}
+
+export interface CompressOptions extends EncodeOptions {
   maxWidth: number | null
   maxHeight: number | null
 }
@@ -81,9 +84,9 @@ export function getExtension(mimeType: string): string {
   return EXTENSIONS[mimeType] ?? 'png'
 }
 
-export function buildOutputName(originalName: string, mimeType: string): string {
+export function buildOutputName(originalName: string, mimeType: string, suffix = 'min'): string {
   const base = originalName.replace(/\.[^.]+$/, '') || 'gambar'
-  return `${base}-min.${getExtension(mimeType)}`
+  return `${base}-${suffix}.${getExtension(mimeType)}`
 }
 
 export function canEncodeOffscreen(): boolean {
@@ -106,13 +109,13 @@ function drawBitmap(context: Context2D | null, bitmap: ImageBitmap, size: Size, 
   context.drawImage(bitmap, 0, 0, size.width, size.height)
 }
 
-async function encodeOffscreen(bitmap: ImageBitmap, size: Size, options: CompressOptions): Promise<Blob> {
+async function encodeOffscreen(bitmap: ImageBitmap, size: Size, options: EncodeOptions): Promise<Blob> {
   const canvas = new OffscreenCanvas(size.width, size.height)
   drawBitmap(canvas.getContext('2d'), bitmap, size, options.format)
   return canvas.convertToBlob({ type: options.format, quality: options.quality })
 }
 
-function encodeWithElement(bitmap: ImageBitmap, size: Size, options: CompressOptions): Promise<Blob> {
+function encodeWithElement(bitmap: ImageBitmap, size: Size, options: EncodeOptions): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = size.width
   canvas.height = size.height
@@ -126,7 +129,11 @@ function encodeWithElement(bitmap: ImageBitmap, size: Size, options: CompressOpt
   })
 }
 
-export async function compressImage({ file, options }: CompressRequest): Promise<CompressResult> {
+export async function renderImage(
+  file: Blob,
+  resolveTarget: (source: Size) => Size,
+  options: EncodeOptions,
+): Promise<CompressResult> {
   let bitmap: ImageBitmap
   try {
     bitmap = await createImageBitmap(file)
@@ -136,10 +143,7 @@ export async function compressImage({ file, options }: CompressRequest): Promise
 
   try {
     const source: Size = { width: bitmap.width, height: bitmap.height }
-    const target = fitWithin(source, options.maxWidth, options.maxHeight)
-    if (target.width * target.height > MAX_OUTPUT_PIXELS) {
-      throw new Error('Dimensi hasil terlalu besar. Isi lebar atau tinggi maksimum agar gambar diperkecil.')
-    }
+    const target = resolveTarget(source)
 
     const blob = canEncodeOffscreen()
       ? await encodeOffscreen(bitmap, target, options)
@@ -155,4 +159,18 @@ export async function compressImage({ file, options }: CompressRequest): Promise
   } finally {
     bitmap.close()
   }
+}
+
+export function compressImage({ file, options }: CompressRequest): Promise<CompressResult> {
+  return renderImage(
+    file,
+    (source) => {
+      const target = fitWithin(source, options.maxWidth, options.maxHeight)
+      if (target.width * target.height > MAX_OUTPUT_PIXELS) {
+        throw new Error('Dimensi hasil terlalu besar. Isi lebar atau tinggi maksimum agar gambar diperkecil.')
+      }
+      return target
+    },
+    options,
+  )
 }
