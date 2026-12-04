@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'cron-parser',
   name: 'Cron Expression Parser',
-  description: 'Translate cron expressions into plain English and see the upcoming run times.',
+  description: 'See what a cron expression means and when it runs next.',
   category: 'developer',
   tags: ['cron', 'crontab', 'jadwal', 'schedule', 'scheduler', 'linux', 'job'],
   icon: 'bi-clock-history',

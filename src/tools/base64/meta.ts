@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'base64',
   name: 'Base64 Encode / Decode',
-  description: 'Encode and decode Base64 text with full UTF-8 support.',
+  description: 'Encode and decode Base64 text, emoji included.',
   category: 'converter',
   tags: ['base64', 'encode', 'decode', 'utf8', 'konversi'],
   icon: 'bi-file-earmark-binary',

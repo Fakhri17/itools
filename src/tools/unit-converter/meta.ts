@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'unit-converter',
   name: 'Unit Converter',
-  description: 'Instantly convert units of length, weight, temperature, area, volume, speed, and time.',
+  description: 'Convert length, weight, temperature, and more.',
   category: 'converter',
   tags: [
     'satuan',

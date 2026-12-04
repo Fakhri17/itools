@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'csv-json',
   name: 'CSV ↔ JSON',
-  description: 'Convert CSV to JSON and back, with automatic delimiter detection and header support.',
+  description: 'Turn CSV into JSON and back.',
   category: 'converter',
   tags: ['csv', 'json', 'excel', 'spreadsheet', 'tabel', 'konversi', 'data', 'tsv'],
   icon: 'bi-filetype-csv',

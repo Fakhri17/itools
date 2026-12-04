@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'sort-lines',
   name: 'Sort & Dedupe Lines',
-  description: 'Sort lines of text, remove duplicate and empty lines, or reverse their order in one click.',
+  description: 'Sort lines, remove duplicates, or reverse the order.',
   category: 'text',
   tags: ['sort', 'urutkan', 'baris', 'duplikat', 'dedupe', 'unik', 'hapus baris kosong', 'reverse', 'list'],
   icon: 'bi-sort-alpha-down',

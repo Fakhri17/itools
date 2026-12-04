@@ -80,7 +80,7 @@ import type { ToolMeta } from "@/types/tool";
 export default {
   slug: "ip-lookup", // sama dengan nama folder, kebab-case
   name: "IP Lookup",
-  description: "Look up a public IP address with its country, city, ISP, and time zone instantly.", // 1 kalimat, dipakai untuk SEO
+  description: "Find the country, city, and ISP behind any IP address.", // 1 kalimat pendek dan santai, dipakai untuk card dan SEO
   category: "network", // harus salah satu dari src/registry/categories.ts
   tags: ["ip", "geolocation", "isp"], // dipakai untuk search dan tools terkait
   icon: "bi-hdd-network", // class Bootstrap Icons, tanpa emoji

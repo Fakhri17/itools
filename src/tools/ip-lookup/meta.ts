@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'ip-lookup',
   name: 'IP Lookup',
-  description: 'Look up a public IP address with its country, city, ISP, and time zone instantly.',
+  description: 'Find the country, city, and ISP behind any IP address.',
   category: 'network',
   tags: ['ip', 'geolocation', 'isp', 'jaringan', 'timezone'],
   icon: 'bi-hdd-network',

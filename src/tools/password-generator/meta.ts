@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'password-generator',
   name: 'Password Generator',
-  description: 'Generate strong random passwords with Web Crypto, plus a strength meter.',
+  description: 'Generate strong, random passwords.',
   category: 'security',
   tags: ['password', 'kata sandi', 'security', 'generator', 'random'],
   icon: 'bi-key',

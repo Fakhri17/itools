@@ -58,11 +58,11 @@ const categorizedGroups = computed(() =>
       <h1
         class="max-w-3xl text-4xl leading-[1.05] font-bold text-stone-950 sm:text-5xl lg:text-[3.5rem] dark:text-white"
       >
-        Small tools for everyday work, right in your browser.
+        Simple tools for everyday tasks.
       </h1>
       <p class="max-w-2xl text-base leading-relaxed text-stone-600 sm:text-lg dark:text-stone-400">
-        Format JSON, generate hashes and passwords, look up IPs, and more. Most tools run on your own
-        device without sending data to a server.
+        Format JSON, make passwords, check an IP, and more. Most tools run on your device, so your
+        data stays with you.
       </p>
     </section>
 

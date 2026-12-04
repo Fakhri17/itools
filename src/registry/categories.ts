@@ -4,37 +4,37 @@ export const categories: readonly CategoryMeta[] = [
   {
     id: 'network',
     name: 'Network',
-    description: 'Tools for checking IP addresses, connections, and network info.',
+    description: 'Check IP addresses and network info.',
     icon: 'bi-globe2',
   },
   {
     id: 'developer',
     name: 'Developer',
-    description: 'Programming helpers, data formatters, and ID generators.',
+    description: 'Everyday helpers for coding.',
     icon: 'bi-code-slash',
   },
   {
     id: 'text',
     name: 'Text',
-    description: 'Tools for processing, formatting, and analyzing text.',
+    description: 'Count, compare, and clean up text.',
     icon: 'bi-file-text',
   },
   {
     id: 'security',
     name: 'Security',
-    description: 'Hashing, password generators, and cryptography tools.',
+    description: 'Hashes, passwords, and encryption.',
     icon: 'bi-shield-lock',
   },
   {
     id: 'converter',
     name: 'Converters',
-    description: 'Instant encoding, unit, and data format conversions.',
+    description: 'Convert units, formats, and encodings.',
     icon: 'bi-arrow-left-right',
   },
   {
     id: 'image',
     name: 'Image',
-    description: 'Tools for compressing, resizing, and converting images.',
+    description: 'Compress, resize, and convert images.',
     icon: 'bi-image',
   },
 ] as const
