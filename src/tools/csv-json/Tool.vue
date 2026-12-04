@@ -23,19 +23,19 @@ const DIRECTIONS: readonly { value: CsvDirection; label: string }[] = [
 ]
 
 const DELIMITER_LABELS: Record<CsvDelimiterOption, string> = {
-  auto: 'Otomatis',
-  ',': 'Koma (,)',
-  ';': 'Titik koma (;)',
+  auto: 'Auto-detect',
+  ',': 'Comma (,)',
+  ';': 'Semicolon (;)',
   '\t': 'Tab',
-  '|': 'Pipa (|)',
+  '|': 'Pipe (|)',
 }
 
 const SAMPLES: Record<CsvDirection, string> = {
-  'csv-to-json': 'nama,kota,umur,aktif\nBudi Santoso,Bandung,29,true\n"Siti, S.Kom",Surabaya,34,false\n',
+  'csv-to-json': 'name,city,age,active\nBudi Santoso,Bandung,29,true\n"Siti, S.Kom",Surabaya,34,false\n',
   'json-to-csv': JSON.stringify(
     [
-      { nama: 'Budi Santoso', kota: 'Bandung', umur: 29, aktif: true },
-      { nama: 'Siti, S.Kom', kota: 'Surabaya', umur: 34, aktif: false },
+      { name: 'Budi Santoso', city: 'Bandung', age: 29, active: true },
+      { name: 'Siti, S.Kom', city: 'Surabaya', age: 34, active: false },
     ],
     null,
     2,
@@ -118,7 +118,7 @@ async function convert(): Promise<void> {
     if (token === requestCounter) applyResult(result)
   } catch (err: unknown) {
     if (isAbortError(err) || token !== requestCounter) return
-    applyResult({ ok: false, error: err instanceof Error ? err.message : 'Gagal mengonversi data.' })
+    applyResult({ ok: false, error: err instanceof Error ? err.message : 'Failed to convert data.' })
   } finally {
     if (token === requestCounter) processing.value = false
   }
@@ -165,10 +165,10 @@ function download(): void {
 const summaryText = computed(() => {
   if (!summary.value) return ''
   const parts = [
-    `${summary.value.rows.toLocaleString('id-ID')} baris data`,
-    `${summary.value.columns.toLocaleString('id-ID')} kolom`,
+    `${summary.value.rows.toLocaleString('en-US')} ${summary.value.rows === 1 ? 'row' : 'rows'}`,
+    `${summary.value.columns.toLocaleString('en-US')} ${summary.value.columns === 1 ? 'column' : 'columns'}`,
   ]
-  if (direction.value === 'csv-to-json') parts.push(`pemisah ${DELIMITER_LABELS[summary.value.delimiter].toLowerCase()}`)
+  if (direction.value === 'csv-to-json') parts.push(`delimiter: ${DELIMITER_LABELS[summary.value.delimiter].toLowerCase()}`)
   return parts.join(' · ')
 })
 </script>
@@ -179,7 +179,7 @@ const summaryText = computed(() => {
       <div class="flex flex-wrap items-center gap-2">
         <div
           role="tablist"
-          aria-label="Arah konversi"
+          aria-label="Conversion direction"
           class="inline-flex rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
@@ -206,7 +206,7 @@ const summaryText = computed(() => {
           class="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
           @click="swap"
         >
-          Tukar Input & Hasil
+          Swap Input & Output
         </button>
 
         <button
@@ -214,13 +214,13 @@ const summaryText = computed(() => {
           class="rounded-md px-2.5 py-1.5 text-xs font-medium text-accent-600 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 sm:ml-auto dark:text-accent-400 dark:hover:bg-accent-950/50"
           @click="loadSample"
         >
-          Isi contoh
+          Load sample
         </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div class="flex items-center gap-2">
-          <label :for="delimiterId" class="text-sm text-stone-700 dark:text-stone-200">Pemisah</label>
+          <label :for="delimiterId" class="text-sm text-stone-700 dark:text-stone-200">Delimiter</label>
           <select
             :id="delimiterId"
             v-model="delimiter"
@@ -233,11 +233,11 @@ const summaryText = computed(() => {
         <template v-if="direction === 'csv-to-json'">
           <div class="flex items-center gap-2">
             <input :id="headerId" v-model="header" type="checkbox" class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500" />
-            <label :for="headerId" class="text-sm text-stone-700 dark:text-stone-200">Baris pertama adalah header</label>
+            <label :for="headerId" class="text-sm text-stone-700 dark:text-stone-200">First row is a header</label>
           </div>
           <div class="flex items-center gap-2">
             <input :id="inferId" v-model="inferTypes" type="checkbox" class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500" />
-            <label :for="inferId" class="text-sm text-stone-700 dark:text-stone-200">Ubah angka, true/false, dan null</label>
+            <label :for="inferId" class="text-sm text-stone-700 dark:text-stone-200">Convert numbers, true/false, and null</label>
           </div>
         </template>
       </div>
@@ -254,7 +254,7 @@ const summaryText = computed(() => {
         <CodeArea
           v-model="input"
           :label="direction === 'csv-to-json' ? 'CSV' : 'JSON'"
-          :placeholder="direction === 'csv-to-json' ? 'Tempel data CSV di sini...' : 'Tempel array JSON di sini...'"
+          :placeholder="direction === 'csv-to-json' ? 'Paste CSV data here...' : 'Paste a JSON array here...'"
           :rows="14"
           :error="Boolean(error)"
           :show-copy="false"
@@ -262,14 +262,14 @@ const summaryText = computed(() => {
         <div class="flex flex-col gap-2">
           <CodeArea
             v-model="output"
-            :label="direction === 'csv-to-json' ? 'Hasil JSON' : 'Hasil CSV'"
-            placeholder="Hasil konversi akan muncul otomatis di sini..."
+            :label="direction === 'csv-to-json' ? 'JSON Output' : 'CSV Output'"
+            placeholder="The converted result will appear here automatically..."
             :rows="14"
             readonly
           />
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="font-mono text-xs text-stone-500 dark:text-stone-400" aria-live="polite">
-              {{ processing ? 'Memproses...' : summaryText }}
+              {{ processing ? 'Processing...' : summaryText }}
             </p>
             <button
               type="button"
@@ -278,7 +278,7 @@ const summaryText = computed(() => {
               @click="download"
             >
               <i class="bi bi-download leading-none" aria-hidden="true" />
-              Unduh {{ direction === 'csv-to-json' ? '.json' : '.csv' }}
+              Download {{ direction === 'csv-to-json' ? '.json' : '.csv' }}
             </button>
           </div>
         </div>

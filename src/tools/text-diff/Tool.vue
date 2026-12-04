@@ -11,8 +11,8 @@ const RUN_DELAY_MS = 300
 const MAX_RENDERED_ITEMS = 5000
 
 const MODES: readonly { value: DiffMode; label: string }[] = [
-  { value: 'line', label: 'Per baris' },
-  { value: 'word', label: 'Per kata' },
+  { value: 'line', label: 'By line' },
+  { value: 'word', label: 'By word' },
 ]
 
 const ROW_CLASS: Record<EditType, string> = {
@@ -70,7 +70,7 @@ async function runDiff(): Promise<void> {
   } catch (err: unknown) {
     if (isAbortError(err) || token !== requestCounter) return
     result.value = null
-    error.value = err instanceof Error ? err.message : 'Gagal membandingkan teks.'
+    error.value = err instanceof Error ? err.message : 'Failed to compare the texts.'
   } finally {
     if (token === requestCounter) processing.value = false
   }
@@ -91,7 +91,7 @@ function swap(): void {
   modified.value = previous
 }
 
-const unit = computed(() => (result.value?.mode === 'word' ? 'kata' : 'baris'))
+const unit = computed(() => (result.value?.mode === 'word' ? 'words' : 'lines'))
 const identical = computed(() => result.value !== null && result.value.added === 0 && result.value.removed === 0)
 
 const lineRows = computed(() =>
@@ -107,7 +107,7 @@ const truncated = computed(() => {
 })
 
 function formatNumber(value: number): string {
-  return value.toLocaleString('id-ID')
+  return value.toLocaleString('en-US')
 }
 </script>
 
@@ -117,7 +117,7 @@ function formatNumber(value: number): string {
       <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
         <div
           role="group"
-          aria-label="Mode perbandingan"
+          aria-label="Comparison mode"
           class="inline-flex rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
@@ -139,11 +139,11 @@ function formatNumber(value: number): string {
 
         <div class="flex items-center gap-2">
           <input :id="ignoreCaseId" v-model="ignoreCase" type="checkbox" class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500" />
-          <label :for="ignoreCaseId" class="text-sm text-stone-700 dark:text-stone-200">Abaikan huruf besar/kecil</label>
+          <label :for="ignoreCaseId" class="text-sm text-stone-700 dark:text-stone-200">Ignore case</label>
         </div>
         <div class="flex items-center gap-2">
           <input :id="ignoreWhitespaceId" v-model="ignoreWhitespace" type="checkbox" class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500" />
-          <label :for="ignoreWhitespaceId" class="text-sm text-stone-700 dark:text-stone-200">Abaikan perbedaan spasi</label>
+          <label :for="ignoreWhitespaceId" class="text-sm text-stone-700 dark:text-stone-200">Ignore whitespace differences</label>
         </div>
 
         <button
@@ -153,13 +153,13 @@ function formatNumber(value: number): string {
           @click="swap"
         >
           <i class="bi bi-arrow-left-right leading-none" aria-hidden="true" />
-          Tukar
+          Swap
         </button>
       </div>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <CodeArea v-model="original" label="Teks asli" placeholder="Tempel teks versi lama di sini..." :rows="10" :show-copy="false" />
-        <CodeArea v-model="modified" label="Teks baru" placeholder="Tempel teks versi baru di sini..." :rows="10" :show-copy="false" />
+        <CodeArea v-model="original" label="Original text" placeholder="Paste the old version here..." :rows="10" :show-copy="false" />
+        <CodeArea v-model="modified" label="New text" placeholder="Paste the new version here..." :rows="10" :show-copy="false" />
       </div>
 
       <div
@@ -173,20 +173,20 @@ function formatNumber(value: number): string {
       <section v-if="result" class="flex flex-col gap-3 border-t border-stone-300/80 pt-5 dark:border-stone-800">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Perbedaan
+            Differences
           </h2>
           <p class="flex gap-3 font-mono text-sm tabular-nums" aria-live="polite">
             <span class="text-emerald-700 dark:text-emerald-400">+{{ formatNumber(result.added) }} {{ unit }}</span>
             <span class="text-rose-700 dark:text-rose-400">−{{ formatNumber(result.removed) }} {{ unit }}</span>
           </p>
-          <span v-if="processing" class="text-xs text-stone-500 dark:text-stone-400">Memperbarui...</span>
+          <span v-if="processing" class="text-xs text-stone-500 dark:text-stone-400">Updating...</span>
         </div>
 
         <p
           v-if="identical"
           class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
         >
-          Kedua teks identik{{ ignoreCase || ignoreWhitespace ? ' dengan pengaturan yang dipilih' : '' }}.
+          Both texts are identical{{ ignoreCase || ignoreWhitespace ? ' with the selected settings' : '' }}.
         </p>
 
         <p
@@ -194,10 +194,10 @@ function formatNumber(value: number): string {
           class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
         >
           <template v-if="result.simplified">
-            Teks terlalu berbeda sehingga sebagian perbandingan disederhanakan menjadi blok hapus dan tambah.
+            The texts differ too much, so part of the comparison was simplified into removed and added blocks.
           </template>
           <template v-if="truncated">
-            Hanya {{ formatNumber(MAX_RENDERED_ITEMS) }} bagian pertama yang ditampilkan.
+            Only the first {{ formatNumber(MAX_RENDERED_ITEMS) }} parts are shown.
           </template>
         </p>
 
@@ -206,13 +206,13 @@ function formatNumber(value: number): string {
           class="max-h-[32rem] overflow-auto rounded-md border border-stone-300/80 font-mono text-[13px] leading-relaxed dark:border-stone-800"
         >
           <table class="w-full border-collapse">
-            <caption class="sr-only">Perbedaan per baris</caption>
+            <caption class="sr-only">Line-by-line differences</caption>
             <thead class="sr-only">
               <tr>
-                <th scope="col">Baris lama</th>
-                <th scope="col">Baris baru</th>
-                <th scope="col">Jenis</th>
-                <th scope="col">Isi</th>
+                <th scope="col">Old line</th>
+                <th scope="col">New line</th>
+                <th scope="col">Type</th>
+                <th scope="col">Content</th>
               </tr>
             </thead>
             <tbody>
@@ -225,7 +225,7 @@ function formatNumber(value: number): string {
                 </td>
                 <td class="w-px px-2 select-none">
                   <span aria-hidden="true">{{ MARKER[row.type] }}</span>
-                  <span class="sr-only">{{ row.type === 'insert' ? 'Ditambah' : row.type === 'delete' ? 'Dihapus' : 'Sama' }}</span>
+                  <span class="sr-only">{{ row.type === 'insert' ? 'Added' : row.type === 'delete' ? 'Removed' : 'Unchanged' }}</span>
                 </td>
                 <td class="pr-3 break-all whitespace-pre-wrap">{{ row.text || ' ' }}</td>
               </tr>
@@ -246,7 +246,7 @@ function formatNumber(value: number): string {
       </section>
 
       <p v-else-if="processing" class="text-sm text-stone-500 dark:text-stone-400" aria-live="polite">
-        Membandingkan teks...
+        Comparing texts...
       </p>
     </div>
   </ToolLayout>

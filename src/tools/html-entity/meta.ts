@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'html-entity',
   name: 'HTML Entity Encode / Decode',
-  description: 'Ubah karakter khusus seperti < dan & menjadi HTML entity, atau kembalikan entity menjadi teks biasa.',
+  description: 'Turn special characters like < and & into HTML entities, or decode entities back to plain text.',
   category: 'converter',
   tags: ['html', 'entity', 'entities', 'escape', 'unescape', 'encode', 'decode', 'xss'],
   icon: 'bi-code',

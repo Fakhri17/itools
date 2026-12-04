@@ -53,16 +53,16 @@ const categorizedGroups = computed(() =>
       <p
         class="font-mono text-xs font-medium tracking-[0.14em] text-accent-700 uppercase dark:text-accent-400"
       >
-        {{ tools.length }} tools &middot; gratis &middot; tanpa login
+        {{ tools.length }} tools &middot; free &middot; no sign-up
       </p>
       <h1
         class="max-w-3xl text-4xl leading-[1.05] font-bold text-stone-950 sm:text-5xl lg:text-[3.5rem] dark:text-white"
       >
-        Alat kecil untuk kerjaan harian, langsung di browser.
+        Small tools for everyday work, right in your browser.
       </h1>
       <p class="max-w-2xl text-base leading-relaxed text-stone-600 sm:text-lg dark:text-stone-400">
-        Format JSON, buat hash dan kata sandi, cek IP, dan lainnya. Sebagian besar tools berjalan di
-        perangkatmu sendiri tanpa mengirim data ke server.
+        Format JSON, generate hashes and passwords, look up IPs, and more. Most tools run on your own
+        device without sending data to a server.
       </p>
     </section>
 
@@ -72,7 +72,7 @@ const categorizedGroups = computed(() =>
       >
         <div>
           <p class="font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            {{ filteredTools.length }} hasil
+            {{ filteredTools.length }} {{ filteredTools.length === 1 ? 'result' : 'results' }}
           </p>
           <h1 class="mt-1 text-2xl font-bold text-stone-950 dark:text-white">
             &ldquo;{{ toolsStore.searchQuery.trim() }}&rdquo;
@@ -83,7 +83,7 @@ const categorizedGroups = computed(() =>
           class="rounded-sm text-sm font-medium text-stone-700 underline decoration-stone-300 underline-offset-4 hover:text-accent-700 hover:decoration-accent-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-stone-300 dark:decoration-stone-600 dark:hover:text-accent-400"
           @click="toolsStore.clearSearch()"
         >
-          Reset pencarian
+          Clear search
         </button>
       </div>
 
@@ -99,7 +99,7 @@ const categorizedGroups = computed(() =>
       >
         <i class="bi bi-search text-2xl leading-none text-stone-400" aria-hidden="true" />
         <p class="text-sm text-stone-600 dark:text-stone-400">
-          Tidak ada tool yang cocok dengan kata kunci tersebut.
+          No tools match that search.
         </p>
       </div>
     </section>
@@ -110,7 +110,7 @@ const categorizedGroups = computed(() =>
           <h2
             class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
           >
-            Terakhir dipakai
+            Recently used
           </h2>
           <span class="h-px flex-1 bg-stone-300/80 dark:bg-stone-800" aria-hidden="true" />
         </div>
@@ -124,7 +124,7 @@ const categorizedGroups = computed(() =>
           <h2
             class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
           >
-            Favorit
+            Favorites
           </h2>
           <span class="h-px flex-1 bg-stone-300/80 dark:bg-stone-800" aria-hidden="true" />
         </div>
@@ -151,7 +151,7 @@ const categorizedGroups = computed(() =>
             :to="`/kategori/${group.category.id}`"
             class="group inline-flex items-center gap-1 rounded-sm text-sm font-medium text-stone-600 hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-stone-400 dark:hover:text-accent-400"
           >
-            Lihat semua
+            View all
             <i
               class="bi bi-arrow-right text-xs leading-none transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"

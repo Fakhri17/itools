@@ -1,10 +1,10 @@
 export const REGEX_FLAGS = [
-  { flag: 'g', name: 'global', description: 'Cari semua kecocokan, bukan hanya yang pertama' },
-  { flag: 'i', name: 'ignore case', description: 'Abaikan perbedaan huruf besar dan kecil' },
-  { flag: 'm', name: 'multiline', description: '^ dan $ cocok di awal dan akhir setiap baris' },
-  { flag: 's', name: 'dotAll', description: 'Titik (.) juga cocok dengan baris baru' },
-  { flag: 'u', name: 'unicode', description: 'Aktifkan mode Unicode penuh' },
-  { flag: 'y', name: 'sticky', description: 'Cocokkan hanya tepat dari posisi terakhir' },
+  { flag: 'g', name: 'global', description: 'Find all matches, not just the first' },
+  { flag: 'i', name: 'ignore case', description: 'Ignore uppercase and lowercase differences' },
+  { flag: 'm', name: 'multiline', description: '^ and $ match at the start and end of each line' },
+  { flag: 's', name: 'dotAll', description: 'Dot (.) also matches newlines' },
+  { flag: 'u', name: 'unicode', description: 'Enable full Unicode mode' },
+  { flag: 'y', name: 'sticky', description: 'Match only from the last index' },
 ] as const
 
 export type RegexFlag = (typeof REGEX_FLAGS)[number]['flag']
@@ -58,8 +58,8 @@ export function runRegexTask(task: RegexTask): RegexTaskResult {
   try {
     regex = new RegExp(task.pattern, task.flags)
   } catch (error: unknown) {
-    const detail = error instanceof Error ? error.message : 'sintaks tidak dikenali'
-    return { ok: false, error: `Pola regex tidak valid: ${detail}` }
+    const detail = error instanceof Error ? error.message : 'unrecognized syntax'
+    return { ok: false, error: `Invalid regex pattern: ${detail}` }
   }
 
   const matches: RegexMatch[] = []

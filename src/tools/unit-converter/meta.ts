@@ -1,0 +1,30 @@
+import type { ToolMeta } from '@/types/tool'
+
+export default {
+  slug: 'unit-converter',
+  name: 'Unit Converter',
+  description: 'Instantly convert units of length, weight, temperature, area, volume, speed, and time.',
+  category: 'converter',
+  tags: [
+    'satuan',
+    'konversi',
+    'panjang',
+    'berat',
+    'suhu',
+    'celsius',
+    'fahrenheit',
+    'reamur',
+    'luas',
+    'hektare',
+    'volume',
+    'liter',
+    'kecepatan',
+    'waktu',
+    'ons',
+    'kuintal',
+  ],
+  icon: 'bi-rulers',
+  offline: true,
+  externalApi: null,
+  status: 'stable',
+} satisfies ToolMeta

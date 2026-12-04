@@ -28,7 +28,7 @@ function process(): void {
       mode.value === 'encode' ? encodeBase64(input.value) : decodeBase64(input.value)
   } catch (err: unknown) {
     output.value = ''
-    error.value = err instanceof Error ? err.message : 'Gagal memproses input.'
+    error.value = err instanceof Error ? err.message : 'Failed to process input.'
   }
 }
 
@@ -62,7 +62,7 @@ onBeforeUnmount(() => {
       <div class="flex flex-wrap items-center gap-2">
         <div
           role="tablist"
-          aria-label="Mode Base64"
+          aria-label="Base64 mode"
           class="inline-flex rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
           class="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
           @click="swap"
         >
-          Tukar Input & Hasil
+          Swap Input & Output
         </button>
       </div>
 
@@ -116,19 +116,19 @@ onBeforeUnmount(() => {
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <CodeArea
           v-model="input"
-          :label="mode === 'encode' ? 'Teks Asli (UTF-8)' : 'String Base64'"
+          :label="mode === 'encode' ? 'Plain Text (UTF-8)' : 'Base64 String'"
           :placeholder="
             mode === 'encode'
-              ? 'Ketik atau tempel teks (mendukung emoji dan karakter UTF-8)...'
-              : 'Tempel string Base64 di sini...'
+              ? 'Type or paste text (emoji and UTF-8 characters supported)...'
+              : 'Paste a Base64 string here...'
           "
           :rows="10"
           :error="Boolean(error)"
         />
         <CodeArea
           v-model="output"
-          :label="mode === 'encode' ? 'Hasil Base64' : 'Hasil Teks (UTF-8)'"
-          placeholder="Hasil konversi akan muncul otomatis di sini..."
+          :label="mode === 'encode' ? 'Base64 Output' : 'Text Output (UTF-8)'"
+          placeholder="The converted result will appear here automatically..."
           :rows="10"
           readonly
         />

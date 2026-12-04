@@ -15,25 +15,25 @@ function isJsonObject(value: unknown): value is JsonObject {
 
 function decodeSegment(segment: string, label: string): JsonObject {
   if (!segment) {
-    throw new Error(`Bagian ${label} kosong.`)
+    throw new Error(`The ${label} segment is empty.`)
   }
 
   let text: string
   try {
     text = decodeBase64Url(segment)
   } catch {
-    throw new Error(`Bagian ${label} bukan Base64URL yang valid.`)
+    throw new Error(`The ${label} segment is not valid Base64URL.`)
   }
 
   let value: unknown
   try {
     value = JSON.parse(text)
   } catch {
-    throw new Error(`Bagian ${label} bukan JSON yang valid.`)
+    throw new Error(`The ${label} segment is not valid JSON.`)
   }
 
   if (!isJsonObject(value)) {
-    throw new Error(`Bagian ${label} harus berupa objek JSON.`)
+    throw new Error(`The ${label} segment must be a JSON object.`)
   }
   return value
 }
@@ -47,12 +47,12 @@ export function decodeJwt(input: string): DecodedJwt {
   const parts = token.split('.')
 
   if (parts.length === 5) {
-    throw new Error('Token ini berformat JWE (terenkripsi) dan tidak bisa dibaca tanpa kunci dekripsi.')
+    throw new Error('This token is a JWE (encrypted) and cannot be read without the decryption key.')
   }
 
   const [header, payload, signature] = parts
   if (parts.length !== 3 || header === undefined || payload === undefined || signature === undefined) {
-    throw new Error(`JWT harus terdiri dari 3 bagian yang dipisah titik, ditemukan ${parts.length} bagian.`)
+    throw new Error(`A JWT must have 3 dot-separated segments, found ${parts.length}.`)
   }
 
   return {
@@ -67,13 +67,13 @@ export const TIME_CLAIMS = ['exp', 'nbf', 'iat'] as const
 export type TimeClaimName = (typeof TIME_CLAIMS)[number]
 
 export const REGISTERED_CLAIMS: Record<string, string> = {
-  iss: 'Penerbit token (issuer)',
-  sub: 'Subjek atau pemilik token (subject)',
-  aud: 'Penerima yang dituju (audience)',
-  exp: 'Waktu kedaluwarsa (expiration)',
-  nbf: 'Mulai berlaku (not before)',
-  iat: 'Waktu dibuat (issued at)',
-  jti: 'ID unik token (JWT ID)',
+  iss: 'Token issuer',
+  sub: 'Token subject (owner)',
+  aud: 'Intended audience',
+  exp: 'Expiration time',
+  nbf: 'Not valid before',
+  iat: 'Issued at',
+  jti: 'Unique token ID (JWT ID)',
 }
 
 export function getNumericDate(payload: JsonObject, claim: TimeClaimName): number | null {
@@ -158,24 +158,24 @@ const textEncoder = new TextEncoder()
 
 function pemToSpki(pem: string): Uint8Array<ArrayBuffer> {
   if (/-----BEGIN RSA PUBLIC KEY-----/.test(pem)) {
-    throw new Error('Format PKCS#1 (BEGIN RSA PUBLIC KEY) belum didukung. Gunakan format SPKI (BEGIN PUBLIC KEY).')
+    throw new Error('PKCS#1 format (BEGIN RSA PUBLIC KEY) is not supported yet. Use SPKI format (BEGIN PUBLIC KEY).')
   }
   if (/-----BEGIN CERTIFICATE-----/.test(pem)) {
-    throw new Error('Sertifikat X.509 belum didukung. Gunakan public key berformat SPKI (BEGIN PUBLIC KEY).')
+    throw new Error('X.509 certificates are not supported yet. Use an SPKI public key (BEGIN PUBLIC KEY).')
   }
   if (/PRIVATE KEY-----/.test(pem)) {
-    throw new Error('Yang dimasukkan adalah private key. Untuk verifikasi cukup pakai public key.')
+    throw new Error('This is a private key. Verification only needs the public key.')
   }
 
   const match = /-----BEGIN PUBLIC KEY-----([\s\S]+?)-----END PUBLIC KEY-----/.exec(pem)
   if (!match?.[1]) {
-    throw new Error('Public key harus berformat PEM (BEGIN PUBLIC KEY) atau JWK.')
+    throw new Error('The public key must be PEM (BEGIN PUBLIC KEY) or JWK.')
   }
 
   try {
     return base64UrlToBytes(match[1])
   } catch {
-    throw new Error('Isi PEM bukan Base64 yang valid.')
+    throw new Error('The PEM body is not valid Base64.')
   }
 }
 
@@ -184,21 +184,21 @@ function parseJwk(text: string, kid: unknown): JsonWebKey {
   try {
     value = JSON.parse(text)
   } catch {
-    throw new Error('JWK bukan JSON yang valid.')
+    throw new Error('The JWK is not valid JSON.')
   }
 
   if (isJsonObject(value) && Array.isArray(value.keys)) {
     const keys = value.keys.filter(isJsonObject)
     const found = keys.find((key) => kid !== undefined && key.kid === kid) ?? keys[0]
-    if (!found) throw new Error('JWKS tidak berisi key apa pun.')
+    if (!found) throw new Error('The JWKS does not contain any keys.')
     value = found
   }
 
   if (!isJsonObject(value) || typeof value.kty !== 'string') {
-    throw new Error('JWK harus berupa objek dengan properti "kty".')
+    throw new Error('The JWK must be an object with a "kty" property.')
   }
   if ('d' in value) {
-    throw new Error('JWK yang dimasukkan berisi private key. Untuk verifikasi cukup pakai public key.')
+    throw new Error('This JWK contains a private key. Verification only needs the public key.')
   }
 
   // use/key_ops/alg can make importKey reject a key that is otherwise valid for verification.
@@ -213,7 +213,7 @@ function decodeBase64Secret(secret: string): Uint8Array<ArrayBuffer> {
   try {
     return base64UrlToBytes(secret)
   } catch {
-    throw new Error('Secret bukan Base64 yang valid.')
+    throw new Error('The secret is not valid Base64.')
   }
 }
 
@@ -227,7 +227,7 @@ async function importVerifyKey(
 
   if (isHmacAlgorithm(alg)) {
     const secret = secretEncoding === 'base64' ? decodeBase64Secret(keyInput) : textEncoder.encode(keyInput)
-    if (secret.length === 0) throw new Error('Secret tidak boleh kosong.')
+    if (secret.length === 0) throw new Error('The secret cannot be empty.')
     return crypto.subtle.importKey('raw', secret, importParams, false, ['verify'])
   }
 
@@ -239,7 +239,7 @@ async function importVerifyKey(
     return await crypto.subtle.importKey('spki', pemToSpki(trimmed), importParams, false, ['verify'])
   } catch (error: unknown) {
     if (error instanceof Error && !(error instanceof DOMException)) throw error
-    throw new Error(`Public key tidak cocok untuk algoritma ${alg}. Periksa jenis key dan kurvanya.`)
+    throw new Error(`The public key does not match algorithm ${alg}. Check the key type and curve.`)
   }
 }
 
@@ -250,10 +250,10 @@ export async function verifyJwtSignature(
   secretEncoding: SecretEncoding,
 ): Promise<boolean> {
   if (!globalThis.crypto?.subtle) {
-    throw new Error('Web Crypto API tidak tersedia. Buka situs lewat HTTPS untuk memakai verifikasi.')
+    throw new Error('The Web Crypto API is not available. Open the site over HTTPS to use verification.')
   }
   if (!keyInput.trim()) {
-    throw new Error(isHmacAlgorithm(alg) ? 'Secret masih kosong.' : 'Public key masih kosong.')
+    throw new Error(isHmacAlgorithm(alg) ? 'The secret is empty.' : 'The public key is empty.')
   }
 
   const key = await importVerifyKey(alg, keyInput, secretEncoding, decoded.header.kid)
@@ -262,7 +262,7 @@ export async function verifyJwtSignature(
   try {
     signature = base64UrlToBytes(decoded.parts[2])
   } catch {
-    throw new Error('Bagian signature bukan Base64URL yang valid.')
+    throw new Error('The signature segment is not valid Base64URL.')
   }
   if (signature.length === 0) return false
 

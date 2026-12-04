@@ -19,26 +19,26 @@ const RUN_DELAY_MS = 150
 const REGEX_TIMEOUT_MS = 2000
 
 const SAMPLE_PATTERN = '(?<user>[\\w.+-]+)@(?<domain>[\\w-]+(?:\\.[\\w-]+)+)'
-const SAMPLE_TEXT = `Hubungi tim kami:
-budi.santoso@contoh.co.id (penjualan)
-siti+promo@toko-online.com (pemasaran)
-alamat-salah@ (bukan email)`
+const SAMPLE_TEXT = `Contact our team:
+budi.santoso@example.co.id (sales)
+siti+promo@online-shop.com (marketing)
+wrong-address@ (not an email)`
 const SAMPLE_REPLACEMENT = '$<user> [at] $<domain>'
 
 const CHEATSHEET: readonly { token: string; meaning: string }[] = [
-  { token: '.', meaning: 'Karakter apa saja kecuali baris baru' },
-  { token: '\\d  \\w  \\s', meaning: 'Digit, huruf/angka/_, spasi' },
-  { token: '\\D  \\W  \\S', meaning: 'Kebalikan dari \\d, \\w, \\s' },
-  { token: '[abc]  [^abc]', meaning: 'Salah satu / bukan salah satu karakter' },
-  { token: '^  $', meaning: 'Awal dan akhir teks (atau baris dengan flag m)' },
-  { token: '\\b', meaning: 'Batas kata' },
-  { token: '*  +  ?', meaning: '0 atau lebih, 1 atau lebih, 0 atau 1' },
-  { token: '{n,m}', meaning: 'Minimal n, maksimal m kali' },
-  { token: '(...)  (?:...)', meaning: 'Grup yang ditangkap / tidak ditangkap' },
-  { token: '(?<nama>...)', meaning: 'Grup bernama, dipakai dengan $<nama>' },
-  { token: 'a|b', meaning: 'a atau b' },
-  { token: '(?=...)  (?!...)', meaning: 'Lookahead positif / negatif' },
-  { token: '$1  $&', meaning: 'Di teks pengganti: grup ke-1, seluruh kecocokan' },
+  { token: '.', meaning: 'Any character except a newline' },
+  { token: '\\d  \\w  \\s', meaning: 'Digit, letter/digit/_, whitespace' },
+  { token: '\\D  \\W  \\S', meaning: 'The opposite of \\d, \\w, \\s' },
+  { token: '[abc]  [^abc]', meaning: 'Any one of / none of the characters' },
+  { token: '^  $', meaning: 'Start and end of text (or line with the m flag)' },
+  { token: '\\b', meaning: 'Word boundary' },
+  { token: '*  +  ?', meaning: '0 or more, 1 or more, 0 or 1' },
+  { token: '{n,m}', meaning: 'At least n, at most m times' },
+  { token: '(...)  (?:...)', meaning: 'Capturing / non-capturing group' },
+  { token: '(?<name>...)', meaning: 'Named group, referenced with $<name>' },
+  { token: 'a|b', meaning: 'a or b' },
+  { token: '(?=...)  (?!...)', meaning: 'Positive / negative lookahead' },
+  { token: '$1  $&', meaning: 'In the replacement: group 1, the whole match' },
 ]
 
 const MARK_CLASS = [
@@ -98,9 +98,9 @@ async function execute(): Promise<void> {
     resultText.value = task.text
   } catch (err: unknown) {
     if (request !== requestCounter) return
-    let message = err instanceof Error ? err.message : 'Gagal menjalankan regex.'
+    let message = err instanceof Error ? err.message : 'Failed to run the regex.'
     if (timedOut) {
-      message = `Pencarian dihentikan karena lebih dari ${REGEX_TIMEOUT_MS / 1000} detik. Pola ini kemungkinan terlalu berat (catastrophic backtracking).`
+      message = `Search stopped after more than ${REGEX_TIMEOUT_MS / 1000} seconds. The pattern is probably too expensive (catastrophic backtracking).`
     } else if (isAbortError(err)) {
       return
     }
@@ -141,10 +141,10 @@ const segments = computed(() =>
 const summary = computed(() => {
   if (!successResult.value) return ''
   const { total, matches } = successResult.value
-  if (total === 0) return 'Tidak ada kecocokan.'
-  const base = `${total.toLocaleString('id-ID')} kecocokan`
+  if (total === 0) return 'No matches.'
+  const base = `${total.toLocaleString('en-US')} ${total === 1 ? 'match' : 'matches'}`
   return total > matches.length
-    ? `${base}, hanya ${MAX_REPORTED_MATCHES.toLocaleString('id-ID')} pertama yang ditampilkan.`
+    ? `${base}, only the first ${MAX_REPORTED_MATCHES.toLocaleString('en-US')} are shown.`
     : `${base}.`
 })
 
@@ -161,14 +161,14 @@ onBeforeUnmount(() => {
       <div class="flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <label :for="patternInputId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">
-            Pola regex
+            Regex pattern
           </label>
           <button
             type="button"
             class="rounded-md px-2.5 py-1.5 text-xs font-medium text-accent-600 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-accent-400 dark:hover:bg-accent-950/50"
             @click="loadSample"
           >
-            Isi contoh
+            Load sample
           </button>
         </div>
         <div
@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            placeholder="contoh: \d{4}-\d{2}-\d{2}"
+            placeholder="example: \d{4}-\d{2}-\d{2}"
             :aria-invalid="Boolean(errorMessage)"
             class="min-w-0 flex-1 bg-transparent px-1.5 py-2.5 text-stone-900 placeholder:text-stone-400 focus:outline-none dark:text-stone-100 dark:placeholder:text-stone-500"
           />
@@ -229,17 +229,17 @@ onBeforeUnmount(() => {
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <CodeArea
           v-model="text"
-          label="Teks uji"
-          placeholder="Tempel teks yang ingin dicocokkan dengan pola..."
+          label="Test text"
+          placeholder="Paste the text you want to match against the pattern..."
           :rows="12"
           :show-copy="false"
         />
 
         <div class="flex flex-col gap-2">
           <div class="flex min-h-7 flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-semibold text-stone-800 dark:text-stone-200">Hasil highlight</h2>
+            <h2 class="text-sm font-semibold text-stone-800 dark:text-stone-200">Highlighted matches</h2>
             <span role="status" aria-live="polite" class="font-mono text-xs text-stone-500 dark:text-stone-400">
-              {{ processing ? 'Mencocokkan...' : summary }}
+              {{ processing ? 'Matching...' : summary }}
             </span>
           </div>
           <div
@@ -250,28 +250,28 @@ onBeforeUnmount(() => {
                 <mark
                   v-if="segment.matchNumber !== null"
                   :class="['rounded-sm', MARK_CLASS[segment.matchNumber % 2]]"
-                  :title="`Kecocokan #${segment.matchNumber}`"
+                  :title="`Match #${segment.matchNumber}`"
                 >{{ segment.text }}</mark>
                 <template v-else>{{ segment.text }}</template>
               </template>
             </template>
-            <span v-else class="font-sans text-stone-400 dark:text-stone-500">Kecocokan akan ditandai di sini.</span>
+            <span v-else class="font-sans text-stone-400 dark:text-stone-500">Matches will be highlighted here.</span>
           </div>
         </div>
       </div>
 
       <section v-if="successResult && successResult.matches.length > 0" class="flex flex-col gap-2">
         <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-          Daftar kecocokan
+          Match list
         </h2>
         <div class="max-h-96 overflow-auto">
           <table class="w-full min-w-lg text-left text-sm">
             <thead class="sticky top-0 bg-white dark:bg-stone-900">
               <tr class="border-b border-stone-300/80 text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
                 <th scope="col" class="py-2 pr-4 font-medium">#</th>
-                <th scope="col" class="py-2 pr-4 font-medium">Posisi</th>
-                <th scope="col" class="py-2 pr-4 font-medium">Kecocokan</th>
-                <th scope="col" class="py-2 font-medium">Grup</th>
+                <th scope="col" class="py-2 pr-4 font-medium">Position</th>
+                <th scope="col" class="py-2 pr-4 font-medium">Match</th>
+                <th scope="col" class="py-2 font-medium">Groups</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-stone-300/80 dark:divide-stone-800">
@@ -281,7 +281,7 @@ onBeforeUnmount(() => {
                   {{ match.index }}–{{ match.end }}
                 </td>
                 <td class="py-2 pr-4 font-mono break-all text-stone-900 dark:text-stone-100">
-                  {{ match.value || '(kosong)' }}
+                  {{ match.value || '(empty)' }}
                 </td>
                 <td class="py-2">
                   <span v-if="match.groups.length === 0" class="text-stone-400 dark:text-stone-500">—</span>
@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
                     <li v-for="group in match.groups" :key="group.name" class="break-all">
                       <span class="text-accent-700 dark:text-accent-400">{{ group.name }}</span>
                       <span class="text-stone-400"> = </span>
-                      <span v-if="group.value === null" class="text-stone-400 italic dark:text-stone-500">tidak cocok</span>
+                      <span v-if="group.value === null" class="text-stone-400 italic dark:text-stone-500">no match</span>
                       <span v-else class="text-stone-800 dark:text-stone-200">{{ group.value }}</span>
                     </li>
                   </ul>
@@ -307,13 +307,13 @@ onBeforeUnmount(() => {
             type="checkbox"
             class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
           />
-          <span>Ganti teks (replace)</span>
+          <span>Replace text</span>
         </label>
 
         <template v-if="replaceEnabled">
           <div class="flex flex-col gap-2">
             <label :for="replacementInputId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">
-              Teks pengganti
+              Replacement
             </label>
             <input
               :id="replacementInputId"
@@ -321,14 +321,14 @@ onBeforeUnmount(() => {
               type="text"
               autocomplete="off"
               spellcheck="false"
-              placeholder="Boleh pakai $1, $&, atau $<nama>"
+              placeholder="You can use $1, $&, or $<name>"
               class="rounded-md border border-stone-300 bg-white px-3.5 py-2.5 font-mono text-sm text-stone-900 placeholder:text-stone-400 focus:border-accent-600 focus:ring-3 focus:ring-accent-500/15 focus:outline-none dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-accent-400"
             />
           </div>
           <CodeArea
             :model-value="successResult?.replaced ?? ''"
-            label="Hasil penggantian"
-            placeholder="Hasil penggantian akan muncul di sini..."
+            label="Replacement result"
+            placeholder="The replaced text will appear here..."
             :rows="8"
             readonly
           />
@@ -339,7 +339,7 @@ onBeforeUnmount(() => {
         <summary
           class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-stone-200"
         >
-          Referensi singkat sintaks
+          Quick syntax reference
           <i class="bi bi-chevron-down leading-none transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <dl class="grid grid-cols-1 gap-x-6 border-t border-stone-300/80 px-4 py-3 sm:grid-cols-2 dark:border-stone-800">

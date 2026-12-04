@@ -22,7 +22,7 @@ const uuids = ref<string[]>(generateUuids(DEFAULT_COUNT))
 const countError = computed(() =>
   isValidUuidCount(count.value)
     ? ''
-    : `Jumlah harus bilangan bulat ${MIN_UUID_COUNT}–${MAX_UUID_COUNT}.`,
+    : `Count must be a whole number from ${MIN_UUID_COUNT} to ${MAX_UUID_COUNT}.`,
 )
 
 const joinedUuids = computed(() =>
@@ -60,7 +60,7 @@ watch(count, (value) => {
     <div class="flex flex-col gap-5">
       <div class="flex flex-wrap items-end gap-4">
         <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700 dark:text-stone-200">
-          <span>Jumlah (1–100)</span>
+          <span>Count (1–100)</span>
           <input
             v-model.number="count"
             type="number"
@@ -85,7 +85,7 @@ watch(count, (value) => {
             type="checkbox"
             class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
           />
-          <span>Huruf besar</span>
+          <span>Uppercase</span>
         </label>
 
         <label class="flex items-center gap-2 py-2 text-sm text-stone-700 dark:text-stone-300">
@@ -94,17 +94,17 @@ watch(count, (value) => {
             type="checkbox"
             class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
           />
-          <span>Dengan tanda hubung (-)</span>
+          <span>With hyphens (-)</span>
         </label>
 
         <div class="ml-auto flex items-center gap-2">
-          <CopyButton :text="joinedUuids" label="Salin Semua" size="md" />
+          <CopyButton :text="joinedUuids" label="Copy All" size="md" />
           <button
             type="button"
             class="rounded-md bg-accent-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
             @click="regenerate"
           >
-            Generate Ulang
+            Regenerate
           </button>
         </div>
       </div>
@@ -115,12 +115,12 @@ watch(count, (value) => {
         role="alert"
         class="-mt-2 text-sm text-rose-700 dark:text-rose-300"
       >
-        {{ countError }} Hasil di bawah tetap {{ uuids.length }} UUID.
+        {{ countError }} Still showing {{ uuids.length }} UUIDs below.
       </p>
 
       <CodeArea
         :model-value="joinedUuids"
-        label="Hasil UUID v4"
+        label="UUID v4 Results"
         :rows="Math.min(12, Math.max(4, uuids.length))"
         readonly
         :show-clear="false"

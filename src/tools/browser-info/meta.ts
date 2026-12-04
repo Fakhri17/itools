@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'browser-info',
   name: 'Browser Info',
-  description: 'Lihat user agent, resolusi layar, bahasa, zona waktu, dan fitur yang didukung browser kamu.',
+  description: 'See your user agent, screen resolution, language, time zone, and the features your browser supports.',
   category: 'network',
   tags: ['browser', 'user agent', 'ua', 'layar', 'resolusi', 'viewport', 'timezone', 'zona waktu', 'perangkat', 'fitur'],
   icon: 'bi-window',

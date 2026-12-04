@@ -44,7 +44,7 @@ async function computeTextHash(): Promise<void> {
   } catch (err: unknown) {
     if (token === requestCounter) {
       results.value = null
-      error.value = err instanceof Error ? err.message : 'Gagal menghitung hash.'
+      error.value = err instanceof Error ? err.message : 'Failed to compute the hash.'
     }
   } finally {
     if (token === requestCounter) {
@@ -71,7 +71,7 @@ async function handleFileSelect(file: File): Promise<void> {
     if (isAbortError(err)) return
     if (token === requestCounter) {
       results.value = null
-      error.value = err instanceof Error ? err.message : 'Gagal membaca dan menghitung hash file.'
+      error.value = err instanceof Error ? err.message : 'Failed to read and hash the file.'
     }
   } finally {
     if (token === requestCounter) {
@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
-          aria-label="Sumber input hash"
+          aria-label="Hash input source"
           class="inline-flex rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
             ]"
             @click="switchMode('text')"
           >
-            Teks
+            Text
           </button>
           <button
             type="button"
@@ -170,15 +170,15 @@ onBeforeUnmount(() => {
             type="checkbox"
             class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
           />
-          <span>Huruf besar (HEX)</span>
+          <span>Uppercase (HEX)</span>
         </label>
       </div>
 
       <CodeArea
         v-if="mode === 'text'"
         v-model="textInput"
-        label="Teks"
-        placeholder="Ketik atau tempel teks untuk dihitung nilai hash-nya..."
+        label="Text"
+        placeholder="Type or paste text to hash..."
         :rows="5"
         :show-copy="false"
       />
@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-if="loading" class="text-sm text-stone-500 dark:text-stone-400">
-        Menghitung hash...
+        Computing hash...
       </div>
 
       <div v-if="formattedResults.length > 0" class="flex flex-col gap-3">

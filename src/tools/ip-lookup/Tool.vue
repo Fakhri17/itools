@@ -25,7 +25,7 @@ async function lookup(targetIp?: string): Promise<void> {
       return
     }
     result.value = null
-    error.value = err instanceof Error ? err.message : 'Terjadi kesalahan saat memeriksa IP.'
+    error.value = err instanceof Error ? err.message : 'Something went wrong while checking the IP.'
   } finally {
     loading.value = false
   }
@@ -56,8 +56,8 @@ onBeforeUnmount(() => {
         <input
           v-model="query"
           type="text"
-          placeholder="Masukkan alamat IP (kosongkan untuk IP kamu sendiri)"
-          aria-label="Alamat IP"
+          placeholder="Enter an IP address (leave empty for your own IP)"
+          aria-label="IP address"
           class="flex-1 rounded-md border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-500"
         />
         <div class="flex gap-2">
@@ -66,7 +66,7 @@ onBeforeUnmount(() => {
             :disabled="loading"
             class="flex-1 rounded-md bg-accent-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
           >
-            {{ loading ? 'Memeriksa...' : 'Cek IP' }}
+            {{ loading ? 'Checking...' : 'Check IP' }}
           </button>
           <button
             type="button"
@@ -74,7 +74,7 @@ onBeforeUnmount(() => {
             class="rounded-md border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:opacity-60 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
             @click="handleCheckMyIp"
           >
-            IP Saya
+            My IP
           </button>
         </div>
       </form>
@@ -104,17 +104,17 @@ onBeforeUnmount(() => {
           class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-stone-200 bg-stone-50 p-4 dark:border-stone-800 dark:bg-stone-950/60"
         >
           <div>
-            <p class="text-xs font-medium text-stone-500 dark:text-stone-400">Alamat IP</p>
+            <p class="text-xs font-medium text-stone-500 dark:text-stone-400">IP Address</p>
             <p class="mt-0.5 font-mono text-2xl font-bold text-stone-900 dark:text-white">
               {{ result.ip }}
             </p>
           </div>
-          <CopyButton :text="result.ip" label="Salin IP" size="md" />
+          <CopyButton :text="result.ip" label="Copy IP" size="md" />
         </div>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
-            <dt class="text-xs text-stone-500 dark:text-stone-400">Negara</dt>
+            <dt class="text-xs text-stone-500 dark:text-stone-400">Country</dt>
             <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.country }}
               <span v-if="result.countryCode" class="text-xs text-stone-500">
@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
             </dd>
           </div>
           <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
-            <dt class="text-xs text-stone-500 dark:text-stone-400">Kota / Wilayah</dt>
+            <dt class="text-xs text-stone-500 dark:text-stone-400">City / Region</dt>
             <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.city }}<span v-if="result.region !== '-'">, {{ result.region }}</span>
             </dd>
@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
             </dd>
           </div>
           <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
-            <dt class="text-xs text-stone-500 dark:text-stone-400">Zona Waktu</dt>
+            <dt class="text-xs text-stone-500 dark:text-stone-400">Time Zone</dt>
             <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.timezone }}
               <span v-if="result.timezoneUtc" class="text-xs text-stone-500">
@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
             </dd>
           </div>
           <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
-            <dt class="text-xs text-stone-500 dark:text-stone-400">Organisasi / ASN</dt>
+            <dt class="text-xs text-stone-500 dark:text-stone-400">Organization / ASN</dt>
             <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.org }}
               <span v-if="result.asn !== null" class="text-xs text-stone-500">
@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
             </dd>
           </div>
           <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
-            <dt class="text-xs text-stone-500 dark:text-stone-400">Tipe / Koordinat</dt>
+            <dt class="text-xs text-stone-500 dark:text-stone-400">Type / Coordinates</dt>
             <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.type }}
               <span

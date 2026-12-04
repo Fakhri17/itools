@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'number-base-converter',
   name: 'Number Base Converter',
-  description: 'Konversi bilangan bulat antara biner, oktal, desimal, heksadesimal, dan basis 2–36 tanpa batas ukuran.',
+  description: 'Convert integers between binary, octal, decimal, hexadecimal, and any base from 2 to 36, with no size limit.',
   category: 'converter',
   tags: ['binary', 'biner', 'hex', 'heksadesimal', 'octal', 'oktal', 'decimal', 'desimal', 'basis', 'radix', 'bigint'],
   icon: 'bi-123',

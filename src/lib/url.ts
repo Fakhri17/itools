@@ -11,7 +11,7 @@ export function encodeUrl(text: string, { scope, formEncoding }: UrlCodecOptions
     const encoded = encodeURIComponent(text)
     return formEncoding ? encoded.replace(/%20/g, '+') : encoded
   } catch {
-    throw new Error('Teks berisi karakter Unicode yang rusak (surrogate tunggal) sehingga tidak bisa di-encode.')
+    throw new Error('The text contains a broken Unicode character (lone surrogate) and cannot be encoded.')
   }
 }
 
@@ -21,7 +21,7 @@ export function decodeUrl(text: string, { scope, formEncoding }: UrlCodecOptions
     return scope === 'full' ? decodeURI(prepared) : decodeURIComponent(prepared)
   } catch {
     throw new Error(
-      'Ada urutan persen (%) yang tidak valid: "%" harus diikuti 2 digit heksadesimal dan membentuk karakter UTF-8 yang utuh.',
+      'Invalid percent (%) sequence: "%" must be followed by 2 hex digits that form a complete UTF-8 character.',
     )
   }
 }
@@ -54,13 +54,13 @@ function toUrl(input: string): URL {
       continue
     }
   }
-  throw new Error('URL tidak valid. Pastikan formatnya benar, contoh: https://contoh.com/halaman?q=1')
+  throw new Error('Invalid URL. Check the format, for example: https://example.com/page?q=1')
 }
 
 export function parseUrl(input: string): ParsedUrl {
   const trimmed = input.trim()
   if (!trimmed) {
-    throw new Error('URL masih kosong.')
+    throw new Error('URL is empty.')
   }
 
   const url = toUrl(trimmed)

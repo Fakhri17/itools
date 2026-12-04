@@ -56,7 +56,7 @@ function handleClear(): void {
       </label>
       <div class="ml-auto flex items-center gap-1.5">
         <span class="mr-1 font-mono text-xs tabular-nums text-stone-500 dark:text-stone-400">
-          {{ charCount.toLocaleString('id-ID') }} karakter
+          {{ charCount.toLocaleString('en-US') }} {{ charCount === 1 ? 'character' : 'characters' }}
         </span>
         <CopyButton v-if="showCopy" :text="modelValue" />
         <button
@@ -66,7 +66,7 @@ function handleClear(): void {
           class="inline-flex h-7 items-center rounded-md border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 transition-colors enabled:hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:enabled:hover:border-stone-400"
           @click="handleClear"
         >
-          Hapus
+          Clear
         </button>
       </div>
     </div>

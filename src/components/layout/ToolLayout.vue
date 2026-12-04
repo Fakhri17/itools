@@ -23,7 +23,7 @@ const favorite = computed(() => toolsStore.isFavorite(props.meta.slug))
         aria-label="Breadcrumb"
         class="flex flex-wrap items-center gap-2 font-mono text-xs text-stone-500 dark:text-stone-400"
       >
-        <RouterLink to="/" class="hover:text-accent-700 dark:hover:text-accent-400">Beranda</RouterLink>
+        <RouterLink to="/" class="hover:text-accent-700 dark:hover:text-accent-400">Home</RouterLink>
         <span aria-hidden="true" class="text-stone-300 dark:text-stone-600">/</span>
         <RouterLink
           v-if="category"
@@ -66,7 +66,7 @@ const favorite = computed(() => toolsStore.isFavorite(props.meta.slug))
           @click="toolsStore.toggleFavorite(meta.slug)"
         >
           <i :class="['bi leading-none', favorite ? 'bi-star-fill' : 'bi-star']" aria-hidden="true" />
-          <span>{{ favorite ? 'Difavoritkan' : 'Favorit' }}</span>
+          <span>{{ favorite ? 'Favorited' : 'Favorite' }}</span>
         </button>
       </div>
     </header>
@@ -82,7 +82,7 @@ const favorite = computed(() => toolsStore.isFavorite(props.meta.slug))
         <h2
           class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
         >
-          Tools terkait
+          Related tools
         </h2>
         <span class="h-px flex-1 bg-stone-300/80 dark:bg-stone-800" aria-hidden="true" />
       </div>

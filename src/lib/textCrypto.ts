@@ -33,7 +33,7 @@ async function deriveKey(
 }
 
 function assertPassphrase(passphrase: string): void {
-  if (!passphrase) throw new Error('Masukkan kata sandi.')
+  if (!passphrase) throw new Error('Enter a password.')
 }
 
 export async function encryptText(plaintext: string, passphrase: string): Promise<string> {
@@ -65,13 +65,13 @@ export async function decryptText(payload: string, passphrase: string): Promise<
   try {
     bytes = base64UrlToBytes(payload)
   } catch {
-    throw new Error('Teks terenkripsi bukan Base64 yang valid.')
+    throw new Error('The encrypted text is not valid Base64.')
   }
-  if (bytes.length < HEADER_BYTES + AUTH_TAG_BYTES) throw new Error('Teks terenkripsi tidak lengkap.')
-  if (bytes[0] !== FORMAT_VERSION) throw new Error('Format teks terenkripsi tidak dikenali.')
+  if (bytes.length < HEADER_BYTES + AUTH_TAG_BYTES) throw new Error('The encrypted text is incomplete.')
+  if (bytes[0] !== FORMAT_VERSION) throw new Error('Unrecognized encrypted text format.')
 
   const iterations = new DataView(bytes.buffer, bytes.byteOffset).getUint32(1)
-  if (iterations < 1 || iterations > MAX_ITERATIONS) throw new Error('Format teks terenkripsi tidak dikenali.')
+  if (iterations < 1 || iterations > MAX_ITERATIONS) throw new Error('Unrecognized encrypted text format.')
 
   const params = bytes.slice(0, PARAMS_BYTES)
   const salt = bytes.slice(PARAMS_BYTES, PARAMS_BYTES + SALT_BYTES)
@@ -83,12 +83,12 @@ export async function decryptText(payload: string, passphrase: string): Promise<
   try {
     plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: params }, key, ciphertext)
   } catch {
-    throw new Error('Kata sandi salah atau teks terenkripsi sudah berubah.')
+    throw new Error('Wrong password, or the encrypted text has been modified.')
   }
 
   try {
     return decoder.decode(plaintext)
   } catch {
-    throw new Error('Hasil dekripsi bukan teks UTF-8 yang valid.')
+    throw new Error('The decrypted result is not valid UTF-8 text.')
   }
 }

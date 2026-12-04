@@ -17,16 +17,16 @@ export interface CaseOption {
 }
 
 export const CASE_OPTIONS: readonly CaseOption[] = [
-  { id: 'lower', label: 'lowercase', example: 'contoh teks baru' },
-  { id: 'upper', label: 'UPPERCASE', example: 'CONTOH TEKS BARU' },
-  { id: 'title', label: 'Title Case', example: 'Contoh Teks Baru' },
-  { id: 'sentence', label: 'Sentence case', example: 'Contoh teks baru' },
-  { id: 'camel', label: 'camelCase', example: 'contohTeksBaru' },
-  { id: 'pascal', label: 'PascalCase', example: 'ContohTeksBaru' },
-  { id: 'snake', label: 'snake_case', example: 'contoh_teks_baru' },
-  { id: 'constant', label: 'CONSTANT_CASE', example: 'CONTOH_TEKS_BARU' },
-  { id: 'kebab', label: 'kebab-case', example: 'contoh-teks-baru' },
-  { id: 'dot', label: 'dot.case', example: 'contoh.teks.baru' },
+  { id: 'lower', label: 'lowercase', example: 'sample text here' },
+  { id: 'upper', label: 'UPPERCASE', example: 'SAMPLE TEXT HERE' },
+  { id: 'title', label: 'Title Case', example: 'Sample Text Here' },
+  { id: 'sentence', label: 'Sentence case', example: 'Sample text here' },
+  { id: 'camel', label: 'camelCase', example: 'sampleTextHere' },
+  { id: 'pascal', label: 'PascalCase', example: 'SampleTextHere' },
+  { id: 'snake', label: 'snake_case', example: 'sample_text_here' },
+  { id: 'constant', label: 'CONSTANT_CASE', example: 'SAMPLE_TEXT_HERE' },
+  { id: 'kebab', label: 'kebab-case', example: 'sample-text-here' },
+  { id: 'dot', label: 'dot.case', example: 'sample.text.here' },
 ]
 
 const LOCALE = 'id'

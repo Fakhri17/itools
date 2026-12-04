@@ -53,8 +53,8 @@ interface ParsedUserAgent {
   os: string
 }
 
-const UNKNOWN = 'Tidak diketahui'
-const UNSUPPORTED = 'Tidak didukung browser ini'
+const UNKNOWN = 'Unknown'
+const UNSUPPORTED = 'Not supported by this browser'
 
 const BROWSER_PATTERNS: readonly [string, RegExp][] = [
   ['Microsoft Edge', /Edg(?:e|A|iOS)?\/([\d.]+)/],
@@ -116,7 +116,7 @@ export async function getHighEntropyInfo(): Promise<HighEntropyInfo | null> {
 }
 
 function yesNo(value: boolean): string {
-  return value ? 'Ya' : 'Tidak'
+  return value ? 'Yes' : 'No'
 }
 
 function matches(query: string): boolean {
@@ -157,67 +157,67 @@ export function collectBrowserInfo(extra: HighEntropyInfo | null, viewport: { wi
 
   const browserItems: InfoItem[] = [
     { label: 'Browser', value: parsed.browser },
-    { label: 'Versi', value: refineBrowserVersion(parsed, extra) },
-    { label: 'Sistem operasi', value: refineOs(parsed.os, uaData?.platform, extra) },
-    { label: 'Perangkat mobile', value: uaData ? yesNo(uaData.mobile) : yesNo(/Mobi|Android|iPhone|iPad/.test(ua)) },
+    { label: 'Version', value: refineBrowserVersion(parsed, extra) },
+    { label: 'Operating system', value: refineOs(parsed.os, uaData?.platform, extra) },
+    { label: 'Mobile device', value: uaData ? yesNo(uaData.mobile) : yesNo(/Mobi|Android|iPhone|iPad/.test(ua)) },
   ]
   if (extra?.architecture) {
-    browserItems.push({ label: 'Arsitektur', value: `${extra.architecture}${extra.bitness ? ` (${extra.bitness}-bit)` : ''}` })
+    browserItems.push({ label: 'Architecture', value: `${extra.architecture}${extra.bitness ? ` (${extra.bitness}-bit)` : ''}` })
   }
-  if (extra?.model) browserItems.push({ label: 'Model perangkat', value: extra.model })
+  if (extra?.model) browserItems.push({ label: 'Device model', value: extra.model })
   browserItems.push({ label: 'User agent', value: ua })
 
   return [
-    { id: 'browser', title: 'Browser & sistem', items: browserItems },
+    { id: 'browser', title: 'Browser & system', items: browserItems },
     {
       id: 'screen',
-      title: 'Layar',
+      title: 'Screen',
       items: [
-        { label: 'Resolusi layar', value: `${screen.width} × ${screen.height} px` },
-        { label: 'Area tersedia', value: `${screen.availWidth} × ${screen.availHeight} px` },
-        { label: 'Ukuran jendela', value: `${viewport.width} × ${viewport.height} px` },
+        { label: 'Screen resolution', value: `${screen.width} × ${screen.height} px` },
+        { label: 'Available area', value: `${screen.availWidth} × ${screen.availHeight} px` },
+        { label: 'Window size', value: `${viewport.width} × ${viewport.height} px` },
         { label: 'Device pixel ratio', value: String(window.devicePixelRatio) },
-        { label: 'Kedalaman warna', value: `${screen.colorDepth}-bit` },
-        { label: 'Orientasi', value: orientation },
-        { label: 'Titik sentuh maksimal', value: String(navigatorInfo.maxTouchPoints) },
+        { label: 'Color depth', value: `${screen.colorDepth}-bit` },
+        { label: 'Orientation', value: orientation },
+        { label: 'Max touch points', value: String(navigatorInfo.maxTouchPoints) },
       ],
     },
     {
       id: 'locale',
-      title: 'Bahasa & waktu',
+      title: 'Language & time',
       items: [
-        { label: 'Bahasa utama', value: navigatorInfo.language || UNKNOWN },
-        { label: 'Daftar bahasa', value: navigatorInfo.languages.join(', ') || UNKNOWN },
-        { label: 'Zona waktu', value: resolved.timeZone || UNKNOWN },
-        { label: 'Offset UTC', value: formatUtcOffset(now) },
-        { label: 'Locale Intl', value: resolved.locale },
-        { label: 'Contoh tanggal', value: new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' }).format(now) },
-        { label: 'Contoh angka', value: new Intl.NumberFormat().format(1234567.89) },
+        { label: 'Primary language', value: navigatorInfo.language || UNKNOWN },
+        { label: 'Languages', value: navigatorInfo.languages.join(', ') || UNKNOWN },
+        { label: 'Time zone', value: resolved.timeZone || UNKNOWN },
+        { label: 'UTC offset', value: formatUtcOffset(now) },
+        { label: 'Intl locale', value: resolved.locale },
+        { label: 'Sample date', value: new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' }).format(now) },
+        { label: 'Sample number', value: new Intl.NumberFormat().format(1234567.89) },
       ],
     },
     {
       id: 'device',
-      title: 'Perangkat & jaringan',
+      title: 'Device & network',
       items: [
-        { label: 'Inti CPU (logis)', value: navigatorInfo.hardwareConcurrency ? String(navigatorInfo.hardwareConcurrency) : UNKNOWN },
-        { label: 'Memori perangkat', value: navigatorInfo.deviceMemory ? `± ${navigatorInfo.deviceMemory} GB` : UNSUPPORTED },
+        { label: 'CPU cores (logical)', value: navigatorInfo.hardwareConcurrency ? String(navigatorInfo.hardwareConcurrency) : UNKNOWN },
+        { label: 'Device memory', value: navigatorInfo.deviceMemory ? `± ${navigatorInfo.deviceMemory} GB` : UNSUPPORTED },
         { label: 'Status online', value: yesNo(navigatorInfo.onLine) },
-        { label: 'Jenis koneksi', value: connection?.effectiveType ? connection.effectiveType.toUpperCase() : UNSUPPORTED },
-        { label: 'Perkiraan kecepatan', value: connection?.downlink !== undefined ? `${connection.downlink} Mbps` : UNSUPPORTED },
-        { label: 'Perkiraan latensi', value: connection?.rtt !== undefined ? `${connection.rtt} ms` : UNSUPPORTED },
-        { label: 'Mode hemat data', value: connection?.saveData !== undefined ? yesNo(connection.saveData) : UNSUPPORTED },
+        { label: 'Connection type', value: connection?.effectiveType ? connection.effectiveType.toUpperCase() : UNSUPPORTED },
+        { label: 'Estimated speed', value: connection?.downlink !== undefined ? `${connection.downlink} Mbps` : UNSUPPORTED },
+        { label: 'Estimated latency', value: connection?.rtt !== undefined ? `${connection.rtt} ms` : UNSUPPORTED },
+        { label: 'Data saver', value: connection?.saveData !== undefined ? yesNo(connection.saveData) : UNSUPPORTED },
       ],
     },
     {
       id: 'preferences',
-      title: 'Preferensi',
+      title: 'Preferences',
       items: [
-        { label: 'Tema sistem', value: matches('(prefers-color-scheme: dark)') ? 'Gelap' : 'Terang' },
-        { label: 'Kurangi animasi', value: yesNo(matches('(prefers-reduced-motion: reduce)')) },
-        { label: 'Kontras tinggi', value: yesNo(matches('(prefers-contrast: more)')) },
-        { label: 'Perangkat penunjuk utama', value: matches('(pointer: coarse)') ? 'Sentuh' : matches('(pointer: fine)') ? 'Mouse / trackpad' : UNKNOWN },
-        { label: 'Cookie aktif', value: yesNo(navigatorInfo.cookieEnabled) },
-        { label: 'Berjalan sebagai aplikasi (PWA)', value: yesNo(matches('(display-mode: standalone)')) },
+        { label: 'System theme', value: matches('(prefers-color-scheme: dark)') ? 'Dark' : 'Light' },
+        { label: 'Reduced motion', value: yesNo(matches('(prefers-reduced-motion: reduce)')) },
+        { label: 'High contrast', value: yesNo(matches('(prefers-contrast: more)')) },
+        { label: 'Primary pointer', value: matches('(pointer: coarse)') ? 'Touch' : matches('(pointer: fine)') ? 'Mouse / trackpad' : UNKNOWN },
+        { label: 'Cookies enabled', value: yesNo(navigatorInfo.cookieEnabled) },
+        { label: 'Running as an app (PWA)', value: yesNo(matches('(display-mode: standalone)')) },
       ],
     },
   ]
@@ -248,8 +248,8 @@ export function detectFeatures(): FeatureSupport[] {
     ['IndexedDB', () => 'indexedDB' in window],
     ['Clipboard API', () => typeof navigatorInfo.clipboard?.writeText === 'function'],
     ['Web Share', () => 'share' in navigatorInfo],
-    ['Notifikasi', () => 'Notification' in window],
-    ['Geolokasi', () => 'geolocation' in navigatorInfo],
+    ['Notifications', () => 'Notification' in window],
+    ['Geolocation', () => 'geolocation' in navigatorInfo],
     ['WebRTC', () => 'RTCPeerConnection' in window],
     ['WebSocket', () => 'WebSocket' in window],
     ['Web Bluetooth', () => 'bluetooth' in navigatorInfo],

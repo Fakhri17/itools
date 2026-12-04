@@ -36,7 +36,7 @@ interface StatusBox {
 
 const SAMPLE_TOKEN =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkJ1ZGkgU2FudG9zbyIsInJvbGUiOiJhZG1pbiIsImlzcyI6Iml0b29scyIsImlhdCI6MTc2Mzg1NjAwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.iMztg_KWPxa3T7vg-AFsCINNiFI5LPTZVL3W5yfwFVQ'
-const SAMPLE_SECRET = 'rahasia-itools'
+const SAMPLE_SECRET = 'itools-secret'
 const VERIFY_DELAY_MS = 250
 
 const TONE_CLASS: Record<StatusBox['tone'], string> = {
@@ -68,7 +68,7 @@ const decodeResult = computed<DecodeResult | null>(() => {
   try {
     return { ok: true, value: decodeJwt(tokenInput.value) }
   } catch (err: unknown) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Token tidak valid.' }
+    return { ok: false, error: err instanceof Error ? err.message : 'Invalid token.' }
   }
 })
 
@@ -109,21 +109,21 @@ const validityBox = computed<StatusBox | null>(() => {
       return {
         tone: 'rose',
         icon: 'bi-x-circle',
-        text: `Token sudah kedaluwarsa ${formatRelativeTime(validity.atMs, now.value)}.`,
+        text: `Token expired ${formatRelativeTime(validity.atMs, now.value)}.`,
       }
     case 'not-yet-valid':
       return {
         tone: 'amber',
         icon: 'bi-hourglass-split',
-        text: `Token belum aktif, mulai berlaku ${formatRelativeTime(validity.atMs, now.value)}.`,
+        text: `Token is not active yet. It becomes valid ${formatRelativeTime(validity.atMs, now.value)}.`,
       }
     case 'valid':
       return validity.untilMs === null
-        ? { tone: 'amber', icon: 'bi-infinity', text: 'Token tidak punya klaim exp, jadi tidak pernah kedaluwarsa.' }
+        ? { tone: 'amber', icon: 'bi-infinity', text: 'Token has no exp claim, so it never expires.' }
         : {
             tone: 'emerald',
             icon: 'bi-check-circle',
-            text: `Token masih berlaku, kedaluwarsa ${formatRelativeTime(validity.untilMs, now.value)}.`,
+            text: `Token is valid and expires ${formatRelativeTime(validity.untilMs, now.value)}.`,
           }
   }
 })
@@ -177,7 +177,7 @@ async function runVerification(): Promise<void> {
     if (request !== verifyRequest) return
     verifyState.value = {
       status: 'error',
-      message: err instanceof Error ? err.message : 'Gagal memverifikasi signature.',
+      message: err instanceof Error ? err.message : 'Failed to verify the signature.',
     }
   }
 }
@@ -194,34 +194,34 @@ const verifyBox = computed<StatusBox | null>(() => {
     return {
       tone: 'amber',
       icon: 'bi-exclamation-triangle',
-      text: 'Token tidak ditandatangani (alg: none). Isinya bisa diubah siapa saja, jangan dipercaya.',
+      text: 'Token is unsigned (alg: none). Anyone can change its contents, so do not trust it.',
     }
   }
   if (!supportedAlgorithm.value) {
     return {
       tone: 'amber',
       icon: 'bi-exclamation-triangle',
-      text: `Algoritma ${algorithmLabel.value} belum didukung untuk verifikasi.`,
+      text: `Algorithm ${algorithmLabel.value} is not supported for verification yet.`,
     }
   }
 
   const keyName = usesHmac.value ? 'secret' : 'public key'
   switch (verifyState.value.status) {
     case 'idle':
-      return { tone: 'stone', icon: 'bi-shield', text: `Masukkan ${keyName} untuk memverifikasi signature.` }
+      return { tone: 'stone', icon: 'bi-shield', text: `Enter the ${keyName} to verify the signature.` }
     case 'checking':
-      return { tone: 'stone', icon: 'bi-arrow-repeat', text: 'Memverifikasi signature...' }
+      return { tone: 'stone', icon: 'bi-arrow-repeat', text: 'Verifying signature...' }
     case 'valid':
       return {
         tone: 'emerald',
         icon: 'bi-shield-check',
-        text: `Signature valid. Token ditandatangani dengan ${keyName} ini dan isinya tidak diubah.`,
+        text: `Valid signature. The token was signed with this ${keyName} and has not been modified.`,
       }
     case 'invalid':
       return {
         tone: 'rose',
         icon: 'bi-shield-x',
-        text: `Signature tidak valid. ${usesHmac.value ? 'Secret' : 'Public key'} salah atau isi token sudah diubah.`,
+        text: `Invalid signature. The ${usesHmac.value ? 'secret' : 'public key'} is wrong or the token has been modified.`,
       }
     case 'error':
       return { tone: 'rose', icon: 'bi-exclamation-octagon', text: verifyState.value.message }
@@ -262,7 +262,7 @@ onBeforeUnmount(() => {
           class="ml-auto rounded-md px-2.5 py-1.5 text-xs font-medium text-accent-600 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-accent-400 dark:hover:bg-accent-950/50"
           @click="loadSample"
         >
-          Isi contoh
+          Load sample
         </button>
       </div>
 
@@ -287,14 +287,14 @@ onBeforeUnmount(() => {
           <CodeArea
             v-model="tokenInput"
             label="Token JWT"
-            placeholder="Tempel token JWT di sini (boleh diawali Bearer)..."
+            placeholder="Paste a JWT here (a Bearer prefix is fine)..."
             :rows="9"
             :error="Boolean(decodeError)"
           />
 
           <div v-if="decoded" class="flex flex-col gap-2">
             <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-              Struktur token
+              Token structure
             </h2>
             <p
               class="rounded-md border border-stone-200 bg-stone-50 p-3.5 font-mono text-[13px] leading-relaxed break-all dark:border-stone-800 dark:bg-stone-950/60"
@@ -323,14 +323,14 @@ onBeforeUnmount(() => {
           <CodeArea
             :model-value="headerJson"
             label="Header"
-            placeholder="Header hasil decode akan muncul di sini..."
+            placeholder="The decoded header will appear here..."
             :rows="5"
             readonly
           />
           <CodeArea
             :model-value="payloadJson"
             label="Payload"
-            placeholder="Payload hasil decode akan muncul di sini..."
+            placeholder="The decoded payload will appear here..."
             :rows="11"
             readonly
           />
@@ -339,15 +339,15 @@ onBeforeUnmount(() => {
 
       <section v-if="claimRows.length > 0" class="flex flex-col gap-2">
         <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-          Klaim standar
+          Registered claims
         </h2>
         <div class="overflow-x-auto">
           <table class="w-full min-w-lg text-left text-sm">
             <thead>
               <tr class="border-b border-stone-300/80 text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
-                <th scope="col" class="py-2 pr-4 font-medium">Klaim</th>
-                <th scope="col" class="py-2 pr-4 font-medium">Nilai</th>
-                <th scope="col" class="py-2 font-medium">Keterangan</th>
+                <th scope="col" class="py-2 pr-4 font-medium">Claim</th>
+                <th scope="col" class="py-2 pr-4 font-medium">Value</th>
+                <th scope="col" class="py-2 font-medium">Description</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-stone-300/80 dark:divide-stone-800">
@@ -371,7 +371,7 @@ onBeforeUnmount(() => {
 
       <section v-if="decoded" class="flex flex-col gap-3 border-t border-stone-300/80 pt-5 dark:border-stone-800">
         <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-          Verifikasi signature
+          Signature verification
         </h2>
 
         <div v-if="supportedAlgorithm && usesHmac" class="flex flex-col gap-3">
@@ -386,13 +386,13 @@ onBeforeUnmount(() => {
                 :type="showSecret ? 'text' : 'password'"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="Masukkan secret yang dipakai untuk menandatangani token"
+                placeholder="Enter the secret used to sign the token"
                 class="min-w-0 flex-1 rounded-md border border-stone-300 bg-white px-3.5 py-2.5 font-mono text-sm text-stone-900 placeholder:font-sans placeholder:text-stone-400 focus:border-accent-600 focus:ring-3 focus:ring-accent-500/15 focus:outline-none dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-accent-400"
               />
               <button
                 type="button"
                 :aria-pressed="showSecret"
-                :aria-label="showSecret ? 'Sembunyikan secret' : 'Tampilkan secret'"
+                :aria-label="showSecret ? 'Hide secret' : 'Show secret'"
                 class="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-stone-300 text-stone-700 transition-colors hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:border-stone-700 dark:text-stone-300 dark:hover:border-stone-400"
                 @click="showSecret = !showSecret"
               >
@@ -402,7 +402,7 @@ onBeforeUnmount(() => {
           </div>
 
           <fieldset class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-stone-700 dark:text-stone-300">
-            <legend class="sr-only">Format secret</legend>
+            <legend class="sr-only">Secret format</legend>
             <label class="flex items-center gap-2">
               <input
                 v-model="secretEncoding"
@@ -411,7 +411,7 @@ onBeforeUnmount(() => {
                 value="utf8"
                 class="h-4 w-4 border-stone-300 text-accent-600 focus:ring-accent-500"
               />
-              <span>Teks biasa (UTF-8)</span>
+              <span>Plain text (UTF-8)</span>
             </label>
             <label class="flex items-center gap-2">
               <input
@@ -421,7 +421,7 @@ onBeforeUnmount(() => {
                 value="base64"
                 class="h-4 w-4 border-stone-300 text-accent-600 focus:ring-accent-500"
               />
-              <span>Secret dalam Base64</span>
+              <span>Base64-encoded secret</span>
             </label>
           </fieldset>
         </div>
@@ -429,8 +429,8 @@ onBeforeUnmount(() => {
         <CodeArea
           v-else-if="supportedAlgorithm"
           v-model="publicKey"
-          :label="`Public key ${supportedAlgorithm} (PEM atau JWK)`"
-          placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----&#10;&#10;atau JWK / JWKS dalam format JSON"
+          :label="`Public key ${supportedAlgorithm} (PEM or JWK)`"
+          placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----&#10;&#10;or a JWK / JWKS in JSON format"
           :rows="7"
           :show-copy="false"
         />
@@ -446,7 +446,7 @@ onBeforeUnmount(() => {
         </div>
 
         <p class="text-xs text-stone-500 dark:text-stone-400">
-          Token, secret, dan key diproses langsung di browser dan tidak dikirim ke mana pun.
+          Tokens, secrets, and keys are processed right in your browser and never sent anywhere.
         </p>
       </section>
     </div>

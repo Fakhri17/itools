@@ -14,7 +14,7 @@ const LARGE_INPUT_CHARS = 50_000
 const LARGE_INPUT_DELAY_MS = 250
 
 const CHARACTER_LIMITS: readonly CharacterLimit[] = [
-  { label: 'Judul SEO', limit: 60 },
+  { label: 'SEO title', limit: 60 },
   { label: 'Meta description', limit: 160 },
   { label: 'X / Twitter', limit: 280 },
 ]
@@ -57,25 +57,25 @@ onBeforeUnmount(() => {
 })
 
 function formatNumber(value: number): string {
-  return value.toLocaleString('id-ID')
+  return value.toLocaleString('en-US')
 }
 
 function formatReadingTime(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = totalSeconds % 60
-  if (minutes === 0) return `${seconds} detik`
-  if (seconds === 0) return `${formatNumber(minutes)} menit`
-  return `${formatNumber(minutes)} menit ${seconds} detik`
+  if (minutes === 0) return `${seconds} sec`
+  if (seconds === 0) return `${formatNumber(minutes)} min`
+  return `${formatNumber(minutes)} min ${seconds} sec`
 }
 
 const statItems = computed(() => [
-  { label: 'Kata', value: formatNumber(stats.value.words) },
-  { label: 'Karakter', value: formatNumber(stats.value.characters) },
-  { label: 'Karakter tanpa spasi', value: formatNumber(stats.value.charactersNoSpaces) },
-  { label: 'Kalimat', value: formatNumber(stats.value.sentences) },
-  { label: 'Paragraf', value: formatNumber(stats.value.paragraphs) },
-  { label: 'Baris', value: formatNumber(stats.value.lines) },
-  { label: 'Waktu baca', value: formatReadingTime(stats.value.readingTimeSeconds) },
+  { label: 'Words', value: formatNumber(stats.value.words) },
+  { label: 'Characters', value: formatNumber(stats.value.characters) },
+  { label: 'Characters (no spaces)', value: formatNumber(stats.value.charactersNoSpaces) },
+  { label: 'Sentences', value: formatNumber(stats.value.sentences) },
+  { label: 'Paragraphs', value: formatNumber(stats.value.paragraphs) },
+  { label: 'Lines', value: formatNumber(stats.value.lines) },
+  { label: 'Reading time', value: formatReadingTime(stats.value.readingTimeSeconds) },
 ])
 
 const limitItems = computed(() =>
@@ -90,8 +90,8 @@ const limitItems = computed(() =>
       percent: Math.min(100, (count / limit) * 100),
       message:
         status === 'over'
-          ? `Lewat ${formatNumber(count - limit)} karakter`
-          : `Sisa ${formatNumber(limit - count)} karakter`,
+          ? `Over by ${formatNumber(count - limit)} characters`
+          : `${formatNumber(limit - count)} characters left`,
     }
   }),
 )
@@ -103,7 +103,7 @@ const limitItems = computed(() =>
       <div class="flex flex-col gap-2 lg:col-span-2">
         <div class="flex items-center justify-between gap-2">
           <label :for="textareaId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">
-            Teks
+            Text
           </label>
           <button
             type="button"
@@ -111,14 +111,14 @@ const limitItems = computed(() =>
             class="inline-flex h-7 items-center rounded-md border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 transition-colors enabled:hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:enabled:hover:border-stone-400"
             @click="input = ''"
           >
-            Hapus
+            Clear
           </button>
         </div>
         <textarea
           :id="textareaId"
           v-model="input"
           rows="16"
-          placeholder="Ketik atau tempel teks di sini..."
+          placeholder="Type or paste text here..."
           class="w-full rounded-md border border-stone-300 bg-white p-3.5 text-[15px] leading-relaxed text-stone-900 transition placeholder:text-stone-400 focus:border-accent-600 focus:ring-3 focus:ring-accent-500/15 focus:outline-none dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-accent-400"
         />
       </div>
@@ -126,7 +126,7 @@ const limitItems = computed(() =>
       <div class="flex flex-col gap-6">
         <section>
           <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Statistik
+            Statistics
           </h2>
           <dl class="mt-2 divide-y divide-stone-300/80 dark:divide-stone-800">
             <div
@@ -144,7 +144,7 @@ const limitItems = computed(() =>
 
         <section>
           <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Batas karakter
+            Character limits
           </h2>
           <ul class="mt-3 flex flex-col gap-4">
             <li v-for="item in limitItems" :key="item.label">

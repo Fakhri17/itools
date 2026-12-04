@@ -14,8 +14,8 @@ import {
 import meta from './meta'
 
 const GROUPS: readonly { id: DataUnitGroup; label: string }[] = [
-  { id: 'decimal', label: 'Desimal (SI, 1 KB = 1.000 B)' },
-  { id: 'binary', label: 'Biner (IEC, 1 KiB = 1.024 B)' },
+  { id: 'decimal', label: 'Decimal (SI, 1 KB = 1,000 B)' },
+  { id: 'binary', label: 'Binary (IEC, 1 KiB = 1,024 B)' },
   { id: 'bit', label: 'Bit' },
 ]
 
@@ -66,7 +66,7 @@ const readable = computed(() => {
     <div class="flex flex-col gap-6">
       <div class="flex flex-wrap items-end gap-3">
         <div class="flex flex-col gap-1.5">
-          <label :for="valueId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">Nilai</label>
+          <label :for="valueId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">Value</label>
           <input
             :id="valueId"
             v-model.number="value"
@@ -85,7 +85,7 @@ const readable = computed(() => {
           />
         </div>
         <div class="flex flex-col gap-1.5">
-          <label :for="unitId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">Satuan</label>
+          <label :for="unitId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">Unit</label>
           <select
             :id="unitId"
             v-model="unit"
@@ -101,7 +101,7 @@ const readable = computed(() => {
       </div>
 
       <p v-if="invalid" :id="errorId" role="alert" class="-mt-3 text-xs text-rose-700 dark:text-rose-400">
-        Nilai harus berupa angka 0 atau lebih.
+        Value must be a number greater than or equal to 0.
       </p>
       <p v-else-if="readable" class="-mt-3 font-mono text-sm text-stone-600 dark:text-stone-400">
         ≈ {{ readable.decimal }} · {{ readable.binary }}
@@ -133,8 +133,8 @@ const readable = computed(() => {
       </div>
 
       <p class="text-xs text-stone-500 dark:text-stone-400">
-        Produsen penyimpanan memakai satuan desimal (1 GB = 1.000.000.000 byte), sedangkan Windows menampilkan
-        satuan biner dengan label GB. Karena itu hard disk 1 TB terbaca sekitar 931 GB.
+        Storage manufacturers use decimal units (1 GB = 1,000,000,000 bytes), while Windows shows
+        binary units labeled as GB. That's why a 1 TB hard drive shows up as about 931 GB.
       </p>
     </div>
   </ToolLayout>

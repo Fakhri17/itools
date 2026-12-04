@@ -36,8 +36,8 @@ const LOSSY_QUALITY = 0.92
 const PROCESS_DELAY_MS = 300
 const PERCENT_PRESETS = [25, 50, 75, 150, 200] as const
 const MODES: readonly { value: ResizeMode; label: string }[] = [
-  { value: 'pixels', label: 'Piksel' },
-  { value: 'percent', label: 'Persen' },
+  { value: 'pixels', label: 'Pixels' },
+  { value: 'percent', label: 'Percent' },
 ]
 
 const widthId = useId()
@@ -83,11 +83,11 @@ const percentInvalid = computed(() => percentValue.value === null)
 const inputError = computed(() => {
   if (mode.value === 'percent') {
     return percentInvalid.value
-      ? `Persentase harus bilangan bulat ${MIN_RESIZE_PERCENT}–${MAX_RESIZE_PERCENT}.`
+      ? `Percentage must be a whole number from ${MIN_RESIZE_PERCENT} to ${MAX_RESIZE_PERCENT}.`
       : ''
   }
   if (widthInvalid.value || heightInvalid.value) {
-    return `Lebar dan tinggi harus bilangan bulat 1–${MAX_RESIZE_DIMENSION.toLocaleString('id-ID')}.`
+    return `Width and height must be whole numbers from 1 to ${MAX_RESIZE_DIMENSION.toLocaleString('en-US')}.`
   }
   return ''
 })
@@ -136,7 +136,7 @@ async function runResize(): Promise<void> {
     if (isAbortError(err)) return
     if (token === requestCounter) {
       setProcessed(null)
-      error.value = err instanceof Error ? err.message : 'Gagal mengubah ukuran gambar.'
+      error.value = err instanceof Error ? err.message : 'Failed to resize the image.'
     }
   } finally {
     if (token === requestCounter) loading.value = false
@@ -155,7 +155,7 @@ function readImageSize(selected: File): Promise<Size> {
     }
     image.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new Error('Gambar tidak dapat dibaca. File mungkin rusak atau formatnya tidak didukung browser ini.'))
+      reject(new Error('The image could not be read. The file may be corrupt or its format unsupported by this browser.'))
     }
     image.src = url
   })
@@ -194,7 +194,7 @@ async function handleFileSelect(selected: File): Promise<void> {
     void runResize()
   } catch (err: unknown) {
     if (token === requestCounter) {
-      error.value = err instanceof Error ? err.message : 'Gambar tidak dapat dibaca.'
+      error.value = err instanceof Error ? err.message : 'The image could not be read.'
     }
   }
 }
@@ -235,12 +235,12 @@ onBeforeUnmount(() => {
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('id-ID', { maximumFractionDigits: 1 })} KB`
-  return `${(bytes / (1024 * 1024)).toLocaleString('id-ID', { maximumFractionDigits: 2 })} MB`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('en-US', { maximumFractionDigits: 1 })} KB`
+  return `${(bytes / (1024 * 1024)).toLocaleString('en-US', { maximumFractionDigits: 2 })} MB`
 }
 
 function formatDimensions(size: Size): string {
-  return `${size.width.toLocaleString('id-ID')} × ${size.height.toLocaleString('id-ID')} px`
+  return `${size.width.toLocaleString('en-US')} × ${size.height.toLocaleString('en-US')} px`
 }
 
 const summary = computed(() => {
@@ -254,12 +254,12 @@ const summary = computed(() => {
 
   return {
     items: [
-      { label: 'Asli', size: formatBytes(current.size), dimensions: formatDimensions({ width: output.sourceWidth, height: output.sourceHeight }) },
-      { label: 'Hasil', size: formatBytes(output.blob.size), dimensions: formatDimensions(output) },
+      { label: 'Original', size: formatBytes(current.size), dimensions: formatDimensions({ width: output.sourceWidth, height: output.sourceHeight }) },
+      { label: 'Output', size: formatBytes(output.blob.size), dimensions: formatDimensions(output) },
     ],
     formatWarning:
       output.blob.type !== format.value
-        ? `Browser ini belum mendukung ekspor ke ${requestedLabel}, jadi hasil disimpan sebagai ${outputLabel}.`
+        ? `This browser can't export to ${requestedLabel} yet, so the output was saved as ${outputLabel}.`
         : '',
     downloadName: buildOutputName(current.name, output.blob.type, `${output.width}x${output.height}`),
     url: result.url,
@@ -279,8 +279,8 @@ const inputClass = (invalid: boolean): string[] => [
     <div class="flex flex-col gap-6">
       <FileDrop
         :accept="ACCEPTED_INPUT_TYPES.join(',')"
-        label="Seret dan lepas gambar di sini, atau klik untuk memilih"
-        hint="JPEG, PNG, WebP, GIF, BMP, atau AVIF hingga 50 MB. Gambar diproses secara lokal di browser."
+        label="Drag and drop an image here, or click to browse"
+        hint="JPEG, PNG, WebP, GIF, BMP, or AVIF up to 50 MB. Images are processed locally in your browser."
         @select="handleFileSelect"
         @clear="reset"
       />
@@ -288,7 +288,7 @@ const inputClass = (invalid: boolean): string[] => [
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <fieldset class="flex flex-col gap-2">
           <legend class="mb-2 font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Ubah berdasarkan
+            Resize by
           </legend>
           <div class="inline-flex w-fit rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800">
             <button
@@ -311,7 +311,7 @@ const inputClass = (invalid: boolean): string[] => [
 
         <fieldset class="flex flex-col gap-2">
           <legend class="mb-2 font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Format hasil
+            Output format
           </legend>
           <div class="inline-flex w-fit rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800">
             <button
@@ -334,11 +334,11 @@ const inputClass = (invalid: boolean): string[] => [
 
         <div v-if="mode === 'pixels'" class="flex flex-col gap-2 sm:col-span-2">
           <span class="font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Ukuran baru
+            New size
           </span>
           <div class="flex flex-wrap items-end gap-4">
             <div class="flex flex-col gap-1.5">
-              <label :for="widthId" class="text-sm font-medium text-stone-700 dark:text-stone-200">Lebar (px)</label>
+              <label :for="widthId" class="text-sm font-medium text-stone-700 dark:text-stone-200">Width (px)</label>
               <input
                 :id="widthId"
                 v-model.number="width"
@@ -347,7 +347,7 @@ const inputClass = (invalid: boolean): string[] => [
                 :max="MAX_RESIZE_DIMENSION"
                 step="1"
                 inputmode="numeric"
-                placeholder="Asli"
+                placeholder="Original"
                 :aria-invalid="widthInvalid"
                 :aria-describedby="inputError ? inputErrorId : undefined"
                 :class="inputClass(widthInvalid)"
@@ -355,7 +355,7 @@ const inputClass = (invalid: boolean): string[] => [
               />
             </div>
             <div class="flex flex-col gap-1.5">
-              <label :for="heightId" class="text-sm font-medium text-stone-700 dark:text-stone-200">Tinggi (px)</label>
+              <label :for="heightId" class="text-sm font-medium text-stone-700 dark:text-stone-200">Height (px)</label>
               <input
                 :id="heightId"
                 v-model.number="height"
@@ -364,7 +364,7 @@ const inputClass = (invalid: boolean): string[] => [
                 :max="MAX_RESIZE_DIMENSION"
                 step="1"
                 inputmode="numeric"
-                placeholder="Asli"
+                placeholder="Original"
                 :aria-invalid="heightInvalid"
                 :aria-describedby="inputError ? inputErrorId : undefined"
                 :class="inputClass(heightInvalid)"
@@ -378,7 +378,7 @@ const inputClass = (invalid: boolean): string[] => [
                 type="checkbox"
                 class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
               />
-              <label :for="keepAspectId" class="text-sm text-stone-700 dark:text-stone-200">Kunci rasio</label>
+              <label :for="keepAspectId" class="text-sm text-stone-700 dark:text-stone-200">Lock aspect ratio</label>
             </div>
           </div>
         </div>
@@ -388,7 +388,7 @@ const inputClass = (invalid: boolean): string[] => [
             :for="percentId"
             class="font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
           >
-            Skala (%)
+            Scale (%)
           </label>
           <div class="flex flex-wrap items-center gap-2">
             <input
@@ -438,11 +438,11 @@ const inputClass = (invalid: boolean): string[] => [
             class="text-xs font-medium text-accent-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-accent-400"
             @click="resetToOriginal"
           >
-            Kembalikan ukuran asli
+            Reset to original size
           </button>
         </div>
         <p v-else class="text-xs text-stone-500 dark:text-stone-400">
-          Pilih gambar dulu. Gambar bisa diperkecil maupun diperbesar.
+          Choose an image first. Images can be scaled down or up.
         </p>
       </div>
 
@@ -455,12 +455,12 @@ const inputClass = (invalid: boolean): string[] => [
       </div>
 
       <p v-if="loading" class="text-sm text-stone-500 dark:text-stone-400" aria-live="polite">
-        Mengubah ukuran gambar...
+        Resizing image...
       </p>
 
       <section v-if="summary" class="flex flex-col gap-4 border-t border-stone-300/80 pt-5 dark:border-stone-800">
         <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-          Hasil
+          Result
         </h2>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -487,7 +487,7 @@ const inputClass = (invalid: boolean): string[] => [
         <div class="flex justify-center rounded-md border border-stone-200 bg-stone-100 p-3 dark:border-stone-800 dark:bg-stone-950">
           <img
             :src="summary.url"
-            alt="Pratinjau gambar hasil ubah ukuran"
+            alt="Preview of the resized image"
             class="max-h-96 w-auto max-w-full object-contain"
           />
         </div>
@@ -498,7 +498,7 @@ const inputClass = (invalid: boolean): string[] => [
           class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 sm:w-fit"
         >
           <i class="bi bi-download leading-none" aria-hidden="true" />
-          <span>Unduh {{ summary.downloadName }}</span>
+          <span>Download {{ summary.downloadName }}</span>
         </a>
       </section>
     </div>

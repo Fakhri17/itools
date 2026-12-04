@@ -38,7 +38,7 @@ export function slugify(text: string, options: SlugOptions): string {
     .normalize('NFD')
     .replace(/\p{M}+/gu, '')
     .replace(/[ßæÆøØœŒđĐłŁþÞ]/g, (char) => SPECIAL_LETTERS[char] ?? char)
-    .replace(/&/g, ' dan ')
+    .replace(/&/g, ' and ')
     .replace(/['’`]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, separator)
     .replace(new RegExp(`^\\${separator}+|\\${separator}+$`, 'g'), '')

@@ -43,7 +43,7 @@ async function handleFileSelect(selectedFile: File): Promise<void> {
     file.value = selectedFile
     dataUri.value = result
   } catch (err: unknown) {
-    if (token === requestCounter) error.value = err instanceof Error ? err.message : 'Gagal membaca file.'
+    if (token === requestCounter) error.value = err instanceof Error ? err.message : 'Failed to read the file.'
   } finally {
     if (token === requestCounter) loading.value = false
   }
@@ -58,9 +58,9 @@ const snippets = computed(() => {
 const activeSnippet = computed(() => snippets.value.find((item) => item.id === selected.value) ?? null)
 
 function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes.toLocaleString('id-ID')} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('id-ID', { maximumFractionDigits: 1 })} KB`
-  return `${(bytes / (1024 * 1024)).toLocaleString('id-ID', { maximumFractionDigits: 2 })} MB`
+  if (bytes < 1024) return `${bytes.toLocaleString('en-US')} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('en-US', { maximumFractionDigits: 1 })} KB`
+  return `${(bytes / (1024 * 1024)).toLocaleString('en-US', { maximumFractionDigits: 2 })} MB`
 }
 
 const details = computed(() => {
@@ -68,9 +68,9 @@ const details = computed(() => {
   const base64 = snippets.value.find((item) => item.id === 'base64')
   if (!current || !base64) return []
   return [
-    { label: 'Tipe', value: current.type },
-    { label: 'Ukuran asli', value: formatBytes(current.size) },
-    { label: 'Panjang Base64', value: `${base64.value.length.toLocaleString('id-ID')} karakter` },
+    { label: 'Type', value: current.type },
+    { label: 'Original size', value: formatBytes(current.size) },
+    { label: 'Base64 length', value: `${base64.value.length.toLocaleString('en-US')} characters` },
   ]
 })
 </script>
@@ -80,8 +80,8 @@ const details = computed(() => {
     <div class="flex flex-col gap-6">
       <FileDrop
         accept="image/*"
-        label="Seret dan lepas gambar di sini, atau klik untuk memilih"
-        hint="Semua format gambar hingga 5 MB. Gambar dibaca secara lokal dan tidak diunggah."
+        label="Drag and drop an image here, or click to browse"
+        hint="Any image format up to 5 MB. Images are read locally and never uploaded."
         @select="handleFileSelect"
         @clear="reset"
       />
@@ -94,12 +94,12 @@ const details = computed(() => {
         {{ error }}
       </div>
 
-      <p v-if="loading" class="text-sm text-stone-500 dark:text-stone-400" aria-live="polite">Membaca gambar...</p>
+      <p v-if="loading" class="text-sm text-stone-500 dark:text-stone-400" aria-live="polite">Reading image...</p>
 
       <section v-if="activeSnippet" class="flex flex-col gap-5 border-t border-stone-300/80 pt-5 dark:border-stone-800">
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,14rem)_1fr]">
           <div class="flex items-center justify-center rounded-md border border-stone-200 bg-stone-100 p-3 dark:border-stone-800 dark:bg-stone-950">
-            <img :src="dataUri" alt="Pratinjau gambar yang dipilih" class="max-h-48 w-auto max-w-full object-contain" />
+            <img :src="dataUri" alt="Preview of the selected image" class="max-h-48 w-auto max-w-full object-contain" />
           </div>
           <dl class="divide-y divide-stone-300/80 self-start dark:divide-stone-800">
             <div v-for="item in details" :key="item.label" class="flex items-baseline justify-between gap-4 py-2">
@@ -111,7 +111,7 @@ const details = computed(() => {
 
         <div
           role="group"
-          aria-label="Format output"
+          aria-label="Output format"
           class="inline-flex w-fit flex-wrap rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button

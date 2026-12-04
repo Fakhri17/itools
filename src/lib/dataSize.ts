@@ -35,17 +35,17 @@ export function getDataUnit(id: string): DataUnit | undefined {
 export function convertDataSize(value: number, fromId: string, toId: string): number {
   const from = unitMap.get(fromId)
   const to = unitMap.get(toId)
-  if (!from || !to) throw new Error('Satuan tidak dikenal.')
+  if (!from || !to) throw new Error('Unknown unit.')
   return (value * from.bytes) / to.bytes
 }
 
-const numberFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 6 })
-const preciseFormatter = new Intl.NumberFormat('id-ID', { maximumSignificantDigits: 6 })
+const numberFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 })
+const preciseFormatter = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 6 })
 
 export function formatDataValue(value: number): string {
   if (value === 0) return '0'
   const abs = Math.abs(value)
-  if (abs >= 1e21 || abs < 1e-6) return value.toExponential(4).replace('.', ',')
+  if (abs >= 1e21 || abs < 1e-6) return value.toExponential(4)
   return abs < 1 ? preciseFormatter.format(value) : numberFormatter.format(value)
 }
 
@@ -61,5 +61,5 @@ export function formatReadable(bytes: number, group: 'decimal' | 'binary'): stri
   let chosen = units[0]
   for (const unit of units) if (Math.abs(bytes) >= unit.bytes) chosen = unit
   if (!chosen) return `${formatDataValue(bytes)} B`
-  return `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(bytes / chosen.bytes)} ${chosen.label}`
+  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(bytes / chosen.bytes)} ${chosen.label}`
 }

@@ -48,7 +48,7 @@ function handleToggleFavorite(): void {
 
     <button
       type="button"
-      :aria-label="favorite ? `Hapus ${tool.name} dari favorit` : `Tambahkan ${tool.name} ke favorit`"
+      :aria-label="favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`"
       :aria-pressed="favorite"
       :class="[
         'inline-flex size-8 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:hover:bg-stone-800',

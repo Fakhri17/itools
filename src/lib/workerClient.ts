@@ -54,7 +54,7 @@ export function createWorkerClient<TPayload, TResult>(
     instance.addEventListener('error', (event) => {
       event.preventDefault()
       dispose()
-      rejectAll(new Error('Proses di latar belakang gagal dijalankan. Coba lagi.'))
+      rejectAll(new Error('The background process failed to run. Please try again.'))
     })
 
     worker = instance
@@ -92,7 +92,7 @@ export function handleWorkerRequests<TPayload, TResult>(
       response = {
         id,
         ok: false,
-        error: error instanceof Error ? error.message : 'Terjadi kesalahan saat memproses data.',
+        error: error instanceof Error ? error.message : 'An error occurred while processing the data.',
       }
     }
     self.postMessage(response)

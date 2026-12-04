@@ -9,8 +9,8 @@ export interface DataUriSnippet {
 export const MAX_DATA_URI_INPUT_BYTES = 5 * 1024 * 1024
 
 export function validateImageFile(file: File): string | null {
-  if (!file.type.startsWith('image/')) return 'File harus berupa gambar.'
-  if (file.size > MAX_DATA_URI_INPUT_BYTES) return 'Ukuran gambar melebihi batas 5 MB.'
+  if (!file.type.startsWith('image/')) return 'The file must be an image.'
+  if (file.size > MAX_DATA_URI_INPUT_BYTES) return 'The image exceeds the 5 MB size limit.'
   return null
 }
 
@@ -19,9 +19,9 @@ export function readAsDataUri(file: Blob): Promise<string> {
     const reader = new FileReader()
     reader.onload = () => {
       if (typeof reader.result === 'string') resolve(reader.result)
-      else reject(new Error('Gagal membaca file.'))
+      else reject(new Error('Failed to read the file.'))
     }
-    reader.onerror = () => reject(new Error('Gagal membaca file.'))
+    reader.onerror = () => reject(new Error('Failed to read the file.'))
     reader.readAsDataURL(file)
   })
 }
@@ -36,7 +36,7 @@ export function buildDataUriSnippets(dataUri: string, altText: string): DataUriS
 
   return [
     { id: 'dataUri', label: 'Data URI', value: dataUri },
-    { id: 'base64', label: 'Base64 saja', value: base64 },
+    { id: 'base64', label: 'Base64 only', value: base64 },
     { id: 'css', label: 'CSS', value: `background-image: url("${dataUri}");` },
     { id: 'html', label: 'HTML', value: `<img src="${dataUri}" alt="${escapeAttribute(altText)}" />` },
   ]

@@ -24,7 +24,7 @@ interface OutputRow {
 type ConversionResult = { ok: true; rows: OutputRow[] } | { ok: false; error: string } | null
 
 const UNIT_OPTIONS: readonly { value: TimestampUnit | 'auto'; label: string }[] = [
-  { value: 'auto', label: 'Deteksi otomatis' },
+  { value: 'auto', label: 'Auto-detect' },
   { value: 'seconds', label: TIMESTAMP_UNIT_LABELS.seconds },
   { value: 'milliseconds', label: TIMESTAMP_UNIT_LABELS.milliseconds },
   { value: 'microseconds', label: TIMESTAMP_UNIT_LABELS.microseconds },
@@ -61,8 +61,8 @@ function toUnixMilliseconds(ms: number): string {
 }
 
 const currentRows = computed<OutputRow[]>(() => [
-  { label: 'Unix (detik)', value: toUnixSeconds(now.value), copyable: true },
-  { label: 'Unix (milidetik)', value: toUnixMilliseconds(now.value), copyable: true },
+  { label: 'Unix (seconds)', value: toUnixSeconds(now.value), copyable: true },
+  { label: 'Unix (milliseconds)', value: toUnixMilliseconds(now.value), copyable: true },
   { label: 'ISO 8601', value: new Date(now.value).toISOString(), copyable: true },
 ])
 
@@ -75,21 +75,21 @@ const timestampResult = computed<ConversionResult>(() => {
       ok: true,
       rows: [
         {
-          label: 'Satuan',
-          value: `${TIMESTAMP_UNIT_LABELS[detectedUnit]}${unit.value === 'auto' ? ' (terdeteksi)' : ''}`,
+          label: 'Unit',
+          value: `${TIMESTAMP_UNIT_LABELS[detectedUnit]}${unit.value === 'auto' ? ' (detected)' : ''}`,
           copyable: false,
         },
-        { label: `Waktu lokal (${localTimeZone})`, value: formatDateTime(ms), copyable: true },
+        { label: `Local time (${localTimeZone})`, value: formatDateTime(ms), copyable: true },
         { label: 'UTC', value: formatDateTime(ms, 'UTC'), copyable: true },
         { label: 'ISO 8601', value: date.toISOString(), copyable: true },
         { label: 'RFC 2822', value: date.toUTCString(), copyable: true },
-        { label: 'Relatif', value: formatRelativeTime(ms, now.value), copyable: false },
-        { label: 'Unix (detik)', value: toUnixSeconds(ms), copyable: true },
-        { label: 'Unix (milidetik)', value: toUnixMilliseconds(ms), copyable: true },
+        { label: 'Relative', value: formatRelativeTime(ms, now.value), copyable: false },
+        { label: 'Unix (seconds)', value: toUnixSeconds(ms), copyable: true },
+        { label: 'Unix (milliseconds)', value: toUnixMilliseconds(ms), copyable: true },
       ],
     }
   } catch (err: unknown) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Timestamp tidak valid.' }
+    return { ok: false, error: err instanceof Error ? err.message : 'Invalid timestamp.' }
   }
 })
 
@@ -100,15 +100,15 @@ const dateResult = computed<ConversionResult>(() => {
     return {
       ok: true,
       rows: [
-        { label: 'Unix (detik)', value: toUnixSeconds(ms), copyable: true },
-        { label: 'Unix (milidetik)', value: toUnixMilliseconds(ms), copyable: true },
+        { label: 'Unix (seconds)', value: toUnixSeconds(ms), copyable: true },
+        { label: 'Unix (milliseconds)', value: toUnixMilliseconds(ms), copyable: true },
         { label: 'ISO 8601', value: new Date(ms).toISOString(), copyable: true },
-        { label: `Waktu lokal (${localTimeZone})`, value: formatDateTime(ms), copyable: true },
-        { label: 'Relatif', value: formatRelativeTime(ms, now.value), copyable: false },
+        { label: `Local time (${localTimeZone})`, value: formatDateTime(ms), copyable: true },
+        { label: 'Relative', value: formatRelativeTime(ms, now.value), copyable: false },
       ],
     }
   } catch (err: unknown) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Tanggal tidak valid.' }
+    return { ok: false, error: err instanceof Error ? err.message : 'Invalid date.' }
   }
 })
 
@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
     <div class="flex flex-col gap-8">
       <section class="flex flex-col gap-3">
         <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-          Waktu sekarang
+          Current time
         </h2>
         <div
           class="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-stone-200 bg-stone-200 sm:grid-cols-3 dark:border-stone-800 dark:bg-stone-800"
@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
       <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <section class="flex flex-col gap-4">
           <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Timestamp ke tanggal
+            Timestamp to date
           </h2>
 
           <div class="flex flex-col gap-2">
@@ -170,19 +170,19 @@ onBeforeUnmount(() => {
                 inputmode="numeric"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="Contoh: 1763856000"
+                placeholder="Example: 1763856000"
                 :aria-invalid="timestampResult?.ok === false"
                 :class="['min-w-0 flex-1 font-mono', INPUT_CLASS]"
               />
               <button type="button" :class="SECONDARY_BUTTON_CLASS" @click="useCurrentTimestamp">
-                Sekarang
+                Now
               </button>
             </div>
           </div>
 
           <div class="flex flex-col gap-2">
             <label :for="unitSelectId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">
-              Satuan
+              Unit
             </label>
             <select :id="unitSelectId" v-model="unit" :class="INPUT_CLASS">
               <option v-for="option in UNIT_OPTIONS" :key="option.value" :value="option.value">
@@ -216,12 +216,12 @@ onBeforeUnmount(() => {
 
         <section class="flex flex-col gap-4">
           <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Tanggal ke timestamp
+            Date to timestamp
           </h2>
 
           <div class="flex flex-col gap-2">
             <label :for="dateInputId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">
-              Tanggal dan waktu
+              Date and time
             </label>
             <div class="flex gap-2">
               <input
@@ -233,13 +233,13 @@ onBeforeUnmount(() => {
                 :class="['min-w-0 flex-1 font-mono', INPUT_CLASS]"
               />
               <button type="button" :class="SECONDARY_BUTTON_CLASS" @click="useCurrentDate">
-                Sekarang
+                Now
               </button>
             </div>
           </div>
 
           <fieldset class="flex flex-col gap-2">
-            <legend class="mb-2 text-sm font-semibold text-stone-800 dark:text-stone-200">Zona waktu input</legend>
+            <legend class="mb-2 text-sm font-semibold text-stone-800 dark:text-stone-200">Input time zone</legend>
             <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-700 dark:text-stone-300">
               <label class="flex items-center gap-2">
                 <input
@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
                   value="local"
                   class="h-4 w-4 border-stone-300 text-accent-600 focus:ring-accent-500"
                 />
-                <span>Lokal ({{ localTimeZone }})</span>
+                <span>Local ({{ localTimeZone }})</span>
               </label>
               <label class="flex items-center gap-2">
                 <input

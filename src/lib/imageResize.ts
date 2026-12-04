@@ -47,10 +47,10 @@ export function resolveResizeTarget(source: Size, options: ResizeOptions): Size 
 
 export function validateResizeTarget(target: Size): string | null {
   if (target.width > MAX_RESIZE_DIMENSION || target.height > MAX_RESIZE_DIMENSION) {
-    return `Lebar dan tinggi hasil maksimal ${MAX_RESIZE_DIMENSION.toLocaleString('id-ID')} px.`
+    return `Output width and height can be at most ${MAX_RESIZE_DIMENSION.toLocaleString('en-US')} px.`
   }
   if (target.width * target.height > MAX_OUTPUT_PIXELS) {
-    return 'Dimensi hasil terlalu besar. Perkecil lebar, tinggi, atau persentasenya.'
+    return 'Output dimensions are too large. Reduce the width, height, or percentage.'
   }
   return null
 }

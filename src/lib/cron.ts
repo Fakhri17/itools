@@ -30,17 +30,17 @@ export interface ParsedCron {
   fields: Record<CronFieldId, CronField>
 }
 
-const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
-const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MONTH_ALIASES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 const DAY_ALIASES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
 const FIELD_SPECS: readonly FieldSpec[] = [
-  { id: 'minute', label: 'Menit', min: 0, max: 59 },
-  { id: 'hour', label: 'Jam', min: 0, max: 23 },
-  { id: 'dayOfMonth', label: 'Tanggal', min: 1, max: 31 },
-  { id: 'month', label: 'Bulan', min: 1, max: 12, names: MONTH_ALIASES },
-  { id: 'dayOfWeek', label: 'Hari', min: 0, max: 7, names: DAY_ALIASES },
+  { id: 'minute', label: 'Minute', min: 0, max: 59 },
+  { id: 'hour', label: 'Hour', min: 0, max: 23 },
+  { id: 'dayOfMonth', label: 'Day of month', min: 1, max: 31 },
+  { id: 'month', label: 'Month', min: 1, max: 12, names: MONTH_ALIASES },
+  { id: 'dayOfWeek', label: 'Day of week', min: 0, max: 7, names: DAY_ALIASES },
 ]
 
 const MACROS: Record<string, string> = {
@@ -59,25 +59,25 @@ function parseValue(raw: string, spec: FieldSpec): number {
   const nameIndex = spec.names?.indexOf(raw.toLowerCase()) ?? -1
   const value = nameIndex >= 0 ? nameIndex + spec.min : /^\d+$/.test(raw) ? Number(raw) : NaN
   if (!Number.isInteger(value) || value < spec.min || value > spec.max) {
-    throw new Error(`Nilai "${raw}" pada kolom ${spec.label.toLowerCase()} harus ${spec.min}–${spec.max}.`)
+    throw new Error(`Value "${raw}" in the ${spec.label.toLowerCase()} field must be ${spec.min}–${spec.max}.`)
   }
   return value
 }
 
 function parsePart(raw: string, spec: FieldSpec): CronPart {
   const [range = '', stepText, extra] = raw.split('/')
-  if (extra !== undefined || range === '') throw new Error(`Bagian "${raw}" pada kolom ${spec.label.toLowerCase()} tidak valid.`)
+  if (extra !== undefined || range === '') throw new Error(`Invalid part "${raw}" in the ${spec.label.toLowerCase()} field.`)
 
   let step = 1
   if (stepText !== undefined) {
     step = /^\d+$/.test(stepText) ? Number(stepText) : 0
-    if (step < 1) throw new Error(`Langkah "/${stepText}" pada kolom ${spec.label.toLowerCase()} harus angka positif.`)
+    if (step < 1) throw new Error(`Step "/${stepText}" in the ${spec.label.toLowerCase()} field must be a positive number.`)
   }
 
   if (range === '*') return { start: spec.min, end: spec.max, step, wildcard: true, openEnded: false }
 
   const [startText = '', endText, rest] = range.split('-')
-  if (rest !== undefined) throw new Error(`Rentang "${range}" pada kolom ${spec.label.toLowerCase()} tidak valid.`)
+  if (rest !== undefined) throw new Error(`Invalid range "${range}" in the ${spec.label.toLowerCase()} field.`)
 
   const start = parseValue(startText, spec)
   if (endText === undefined) {
@@ -86,7 +86,7 @@ function parsePart(raw: string, spec: FieldSpec): CronPart {
   }
 
   const end = parseValue(endText, spec)
-  if (end < start) throw new Error(`Rentang "${range}" pada kolom ${spec.label.toLowerCase()} terbalik.`)
+  if (end < start) throw new Error(`Range "${range}" in the ${spec.label.toLowerCase()} field is reversed.`)
   return { start, end, step, wildcard: false, openEnded: false }
 }
 
@@ -110,14 +110,14 @@ function parseField(expression: string, spec: FieldSpec): CronField {
 
 export function parseCron(input: string): ParsedCron {
   const trimmed = input.trim().replace(/\s+/g, ' ')
-  if (!trimmed) throw new Error('Masukkan ekspresi cron.')
+  if (!trimmed) throw new Error('Enter a cron expression.')
 
   const expanded = MACROS[trimmed.toLowerCase()] ?? trimmed
-  if (expanded.startsWith('@')) throw new Error(`Makro "${trimmed}" tidak dikenali.`)
+  if (expanded.startsWith('@')) throw new Error(`Unknown macro "${trimmed}".`)
 
   const tokens = expanded.split(' ')
   if (tokens.length !== 5) {
-    throw new Error(`Ekspresi cron harus berisi 5 kolom (menit jam tanggal bulan hari), bukan ${tokens.length}.`)
+    throw new Error(`A cron expression must have 5 fields (minute hour day-of-month month day-of-week), not ${tokens.length}.`)
   }
 
   const fields = {} as Record<CronFieldId, CronField>
@@ -131,7 +131,7 @@ function pad(value: number): string {
   return String(value).padStart(2, '0')
 }
 
-function joinList(items: string[], conjunction = 'dan'): string {
+function joinList(items: string[], conjunction = 'and'): string {
   if (items.length <= 1) return items[0] ?? ''
   return `${items.slice(0, -1).join(', ')} ${conjunction} ${items[items.length - 1]}`
 }
@@ -144,21 +144,25 @@ function formatFieldValue(id: CronFieldId, value: number): string {
 }
 
 const UNIT: Record<CronFieldId, string> = {
-  minute: 'menit',
-  hour: 'jam',
-  dayOfMonth: 'hari',
-  month: 'bulan',
-  dayOfWeek: 'hari',
+  minute: 'minute',
+  hour: 'hour',
+  dayOfMonth: 'day',
+  month: 'month',
+  dayOfWeek: 'day',
+}
+
+function every(step: number, id: CronFieldId): string {
+  return step === 1 ? `every ${UNIT[id]}` : `every ${step} ${UNIT[id]}s`
 }
 
 function describeParts(field: CronField): string {
   const items = field.parts.map((part) => {
     const format = (value: number): string => formatFieldValue(field.id, value)
-    if (part.wildcard) return part.step === 1 ? `setiap ${UNIT[field.id]}` : `setiap ${part.step} ${UNIT[field.id]}`
+    if (part.wildcard) return every(part.step, field.id)
     if (part.start === part.end) return format(part.start)
-    if (part.step === 1) return `${format(part.start)} sampai ${format(part.end)}`
-    if (part.openEnded) return `setiap ${part.step} ${UNIT[field.id]} mulai ${format(part.start)}`
-    return `setiap ${part.step} ${UNIT[field.id]} dari ${format(part.start)} sampai ${format(part.end)}`
+    if (part.step === 1) return `${format(part.start)} through ${format(part.end)}`
+    if (part.openEnded) return `${every(part.step, field.id)} starting at ${format(part.start)}`
+    return `${every(part.step, field.id)} from ${format(part.start)} through ${format(part.end)}`
   })
   return joinList(items)
 }
@@ -167,25 +171,35 @@ function isSingleValues(field: CronField): boolean {
   return field.parts.every((part) => !part.wildcard && part.start === part.end)
 }
 
+function withPrefix(prefix: string, phrase: string): string {
+  return phrase.startsWith('every ') ? phrase : `${prefix} ${phrase}`
+}
+
 function describeTime(minute: CronField, hour: CronField): string {
   if (isSingleValues(minute) && isSingleValues(hour) && minute.values.length * hour.values.length <= 6) {
     const times = hour.values.flatMap((h) => minute.values.map((m) => `${pad(h)}:${pad(m)}`))
-    return `Pukul ${joinList(times)}`
+    return `At ${joinList(times)}`
   }
 
   let minutePhrase: string
-  if (minute.wildcard) minutePhrase = 'Setiap menit'
-  else if (minute.parts.length === 1 && minute.parts[0]?.wildcard) minutePhrase = `Setiap ${minute.parts[0].step} menit`
-  else if (isSingleValues(minute)) minutePhrase = `Pada menit ke-${joinList(minute.values.map(String))}`
-  else minutePhrase = `Pada menit ${describeParts(minute)}`
+  if (minute.wildcard) minutePhrase = 'Every minute'
+  else if (minute.parts.length === 1 && minute.parts[0]?.wildcard) minutePhrase = `Every ${minute.parts[0].step} minutes`
+  else if (isSingleValues(minute)) minutePhrase = `At minute ${joinList(minute.values.map(String))}`
+  else {
+    const phrase = withPrefix('At minutes', describeParts(minute))
+    minutePhrase = phrase.charAt(0).toUpperCase() + phrase.slice(1)
+  }
 
   if (hour.wildcard) return minutePhrase
-  if (isSingleValues(hour)) return `${minutePhrase}, pada jam ${joinList(hour.values.map((h) => `${pad(h)}:00`))}`
+  if (isSingleValues(hour)) {
+    const hourLabel = hour.values.length === 1 ? 'hour' : 'hours'
+    return `${minutePhrase}, during ${hourLabel} ${joinList(hour.values.map((h) => `${pad(h)}:00`))}`
+  }
   const hourPart = hour.parts.length === 1 ? hour.parts[0] : undefined
   if (hourPart && !hourPart.wildcard && hourPart.step === 1) {
-    return `${minutePhrase}, antara pukul ${pad(hourPart.start)}:00 dan ${pad(hourPart.end)}:59`
+    return `${minutePhrase}, between ${pad(hourPart.start)}:00 and ${pad(hourPart.end)}:59`
   }
-  return `${minutePhrase}, jam: ${describeParts(hour)}`
+  return `${minutePhrase}, ${withPrefix('hours:', describeParts(hour))}`
 }
 
 export function describeCron({ fields }: ParsedCron): string {
@@ -193,14 +207,14 @@ export function describeCron({ fields }: ParsedCron): string {
   const { dayOfMonth, month, dayOfWeek } = fields
 
   const datePhrase = dayOfMonth.wildcard ? '' : isSingleValues(dayOfMonth)
-    ? `tanggal ${joinList(dayOfMonth.values.map(String))}`
-    : `tanggal ${describeParts(dayOfMonth)}`
-  const dayPhrase = dayOfWeek.wildcard ? '' : `hari ${describeParts(dayOfWeek)}`
+    ? `day ${joinList(dayOfMonth.values.map(String))} of the month`
+    : `${withPrefix('day', describeParts(dayOfMonth))} of the month`
+  const dayPhrase = dayOfWeek.wildcard ? '' : describeParts(dayOfWeek)
 
-  if (datePhrase && dayPhrase) segments.push(`pada ${datePhrase} atau ${dayPhrase}`)
-  else if (datePhrase || dayPhrase) segments.push(`pada ${datePhrase || dayPhrase}`)
+  if (datePhrase && dayPhrase) segments.push(`${withPrefix('on', datePhrase)} or ${withPrefix('on', dayPhrase)}`)
+  else if (datePhrase || dayPhrase) segments.push(withPrefix('on', datePhrase || dayPhrase))
 
-  if (!month.wildcard) segments.push(`di bulan ${describeParts(month)}`)
+  if (!month.wildcard) segments.push(withPrefix('in', describeParts(month)))
   return `${segments.join(', ')}.`
 }
 
@@ -247,6 +261,6 @@ export function getNextRuns({ fields }: ParsedCron, from: Date, count: number): 
 }
 
 export function describeFieldValues(field: CronField): string {
-  if (field.wildcard) return 'Semua'
+  if (field.wildcard) return 'All'
   return field.values.map((value) => formatFieldValue(field.id, value).replace(/:00$/, '')).join(', ')
 }

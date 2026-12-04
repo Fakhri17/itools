@@ -10,17 +10,17 @@ import { RouterLink } from 'vue-router'
       404
     </p>
     <h1 class="mt-2 text-3xl font-bold text-stone-950 sm:text-4xl dark:text-white">
-      Halaman tidak ditemukan
+      Page not found
     </h1>
     <p class="max-w-md text-[15px] leading-relaxed text-stone-600 dark:text-stone-400">
-      Tool atau halaman yang kamu cari tidak tersedia atau mungkin sudah dipindahkan.
+      The tool or page you're looking for doesn't exist or may have been moved.
     </p>
     <RouterLink
       to="/"
       class="mt-4 inline-flex h-10 items-center gap-2 rounded-md bg-stone-950 px-4 text-sm font-medium text-white transition-colors hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-accent-400"
     >
       <i class="bi bi-arrow-left leading-none" aria-hidden="true" />
-      Kembali ke Beranda
+      Back to Home
     </RouterLink>
   </div>
 </template>

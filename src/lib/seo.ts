@@ -64,7 +64,7 @@ export function applyPageSeo(seo: PageSeo): void {
 
   upsertMeta('property', 'og:site_name', SITE_NAME)
   upsertMeta('property', 'og:type', 'website')
-  upsertMeta('property', 'og:locale', 'id_ID')
+  upsertMeta('property', 'og:locale', 'en_US')
   upsertMeta('property', 'og:title', seo.title)
   upsertMeta('property', 'og:description', seo.description)
   upsertMeta('property', 'og:url', url)

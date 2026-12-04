@@ -33,7 +33,7 @@ function onSearchInput(event: Event): void {
       <button
         type="button"
         :aria-expanded="sidebarOpen"
-        aria-label="Buka menu kategori"
+        aria-label="Open category menu"
         class="inline-flex size-10 items-center justify-center rounded-md border border-stone-300 text-lg text-stone-800 transition-colors hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 lg:hidden dark:border-stone-700 dark:text-stone-200 dark:hover:border-stone-400"
         @click="emit('toggle-sidebar')"
       >
@@ -56,15 +56,15 @@ function onSearchInput(event: Event): void {
         <input
           :value="toolsStore.searchQuery"
           type="search"
-          placeholder="Cari tool..."
-          aria-label="Cari tool"
+          placeholder="Search tools..."
+          aria-label="Search tools"
           class="h-10 w-full rounded-md border border-stone-300 bg-white pr-9 pl-9 text-sm text-stone-900 transition placeholder:text-stone-400 focus:border-accent-600 focus:ring-3 focus:ring-accent-500/15 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-accent-400"
           @input="onSearchInput"
         />
         <button
           v-if="toolsStore.searchQuery"
           type="button"
-          aria-label="Hapus pencarian"
+          aria-label="Clear search"
           class="absolute top-1/2 right-2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-xs text-stone-400 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-accent-500 dark:hover:text-stone-100"
           @click="toolsStore.clearSearch()"
         >
@@ -74,7 +74,7 @@ function onSearchInput(event: Event): void {
 
       <button
         type="button"
-        :aria-label="themeStore.isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
+        :aria-label="themeStore.isDark ? 'Switch to light mode' : 'Switch to dark mode'"
         class="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-stone-300 text-base text-stone-800 transition-colors hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:border-stone-700 dark:text-stone-200 dark:hover:border-stone-400"
         @click="themeStore.toggle()"
       >

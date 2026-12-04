@@ -66,7 +66,7 @@ export async function fetchIpInfo(
   }
 
   if (!isValidIpAddress(trimmed)) {
-    throw new Error('Format alamat IP tidak valid. Contoh: 8.8.8.8 atau 2001:4860:4860::8888.')
+    throw new Error('Invalid IP address format. Example: 8.8.8.8 or 2001:4860:4860::8888.')
   }
 
   const cacheKey = trimmed.toLowerCase()
@@ -86,15 +86,15 @@ async function requestIpInfo(endpoint: string, signal?: AbortSignal): Promise<Ip
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw error
     }
-    throw new Error('Gagal terhubung ke layanan lookup IP. Periksa koneksi internet kamu.')
+    throw new Error('Could not reach the IP lookup service. Check your internet connection.')
   }
 
   if (response.status === 429) {
-    throw new Error('Batas permintaan tercapai (rate limit). Coba lagi beberapa saat.')
+    throw new Error('Rate limit reached. Please try again in a moment.')
   }
 
   if (!response.ok) {
-    throw new Error(`Permintaan gagal dengan status HTTP ${response.status}.`)
+    throw new Error(`Request failed with HTTP status ${response.status}.`)
   }
 
   let data: unknown
@@ -104,19 +104,19 @@ async function requestIpInfo(endpoint: string, signal?: AbortSignal): Promise<Ip
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw error
     }
-    throw new Error('Format respons layanan tidak valid.')
+    throw new Error('The service returned an invalid response.')
   }
   if (!isRecord(data)) {
-    throw new Error('Format respons layanan tidak valid.')
+    throw new Error('The service returned an invalid response.')
   }
 
   if (data.success === false) {
-    const apiMessage = typeof data.message === 'string' ? data.message : 'IP tidak ditemukan.'
-    throw new Error(`Gagal memuat data IP: ${apiMessage}`)
+    const apiMessage = typeof data.message === 'string' ? data.message : 'IP not found.'
+    throw new Error(`Failed to load IP data: ${apiMessage}`)
   }
 
   if (typeof data.ip !== 'string' || !data.ip) {
-    throw new Error('Data IP tidak ditemukan dalam respons API.')
+    throw new Error('No IP data found in the API response.')
   }
 
   const connection = isRecord(data.connection) ? data.connection : {}

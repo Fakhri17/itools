@@ -15,10 +15,10 @@ const LARGE_INPUT_DELAY_MS = 200
 const MODES: readonly { value: Mode; label: string }[] = [
   { value: 'encode', label: 'Encode' },
   { value: 'decode', label: 'Decode' },
-  { value: 'parse', label: 'Urai URL' },
+  { value: 'parse', label: 'Parse URL' },
 ]
 
-const SAMPLE_URL = 'https://contoh.com/cari/hasil%20terbaru?q=kopi+susu&kota=Bandung&halaman=2#ulasan'
+const SAMPLE_URL = 'https://example.com/search/latest%20results?q=iced+coffee&city=Bandung&page=2#reviews'
 
 const urlInputId = useId()
 
@@ -42,7 +42,7 @@ function process(): void {
     output.value = mode.value === 'encode' ? encodeUrl(input.value, options) : decodeUrl(input.value, options)
   } catch (err: unknown) {
     output.value = ''
-    error.value = err instanceof Error ? err.message : 'Gagal memproses input.'
+    error.value = err instanceof Error ? err.message : 'Failed to process input.'
   }
 }
 
@@ -70,7 +70,7 @@ const parseResult = computed<{ ok: true; value: ParsedUrl } | { ok: false; error
   try {
     return { ok: true, value: parseUrl(urlInput.value) }
   } catch (err: unknown) {
-    return { ok: false, error: err instanceof Error ? err.message : 'URL tidak valid.' }
+    return { ok: false, error: err instanceof Error ? err.message : 'Invalid URL.' }
   }
 })
 
@@ -78,7 +78,7 @@ const urlParts = computed(() => {
   if (!parseResult.value?.ok) return []
   const url = parseResult.value.value
   return [
-    { label: 'Protokol', value: url.protocol },
+    { label: 'Protocol', value: url.protocol },
     { label: 'Username', value: url.username },
     { label: 'Password', value: url.password },
     { label: 'Host', value: url.hostname },
@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
       <div class="flex flex-wrap items-center gap-2">
         <div
           role="tablist"
-          aria-label="Mode URL"
+          aria-label="URL mode"
           class="inline-flex rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
@@ -129,14 +129,14 @@ onBeforeUnmount(() => {
           class="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
           @click="swap"
         >
-          Tukar Input & Hasil
+          Swap Input & Output
         </button>
       </div>
 
       <template v-if="mode !== 'parse'">
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
           <fieldset class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-stone-700 dark:text-stone-300">
-            <legend class="sr-only">Cakupan encoding</legend>
+            <legend class="sr-only">Encoding scope</legend>
             <label class="flex items-center gap-2">
               <input
                 v-model="scope"
@@ -145,7 +145,7 @@ onBeforeUnmount(() => {
                 value="component"
                 class="h-4 w-4 border-stone-300 text-accent-600 focus:ring-accent-500"
               />
-              <span>Komponen / nilai parameter</span>
+              <span>Component / parameter value</span>
             </label>
             <label class="flex items-center gap-2">
               <input
@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
                 value="full"
                 class="h-4 w-4 border-stone-300 text-accent-600 focus:ring-accent-500"
               />
-              <span>URL lengkap</span>
+              <span>Full URL</span>
             </label>
           </fieldset>
 
@@ -168,18 +168,18 @@ onBeforeUnmount(() => {
               type="checkbox"
               class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
             />
-            <span>{{ mode === 'encode' ? 'Spasi jadi +' : 'Ubah + jadi spasi' }}</span>
+            <span>{{ mode === 'encode' ? 'Spaces as +' : 'Treat + as space' }}</span>
           </label>
         </div>
 
         <p class="text-xs text-stone-500 dark:text-stone-400">
           <template v-if="scope === 'component'">
-            Semua karakter khusus (termasuk <code class="font-mono">/ ? & = #</code>) di-encode. Cocok untuk nilai
-            query string atau segmen path.
+            All special characters (including <code class="font-mono">/ ? & = #</code>) are encoded. Use this for query string
+            values or path segments.
           </template>
           <template v-else>
-            Karakter struktur URL (<code class="font-mono">: / ? & = #</code>) dibiarkan. Cocok untuk URL utuh yang
-            berisi spasi atau huruf non-ASCII.
+            URL structure characters (<code class="font-mono">: / ? & = #</code>) are left as is. Use this for a full URL
+            that contains spaces or non-ASCII letters.
           </template>
         </p>
 
@@ -194,19 +194,19 @@ onBeforeUnmount(() => {
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <CodeArea
             v-model="input"
-            :label="mode === 'encode' ? 'Teks asli' : 'Teks ter-encode'"
+            :label="mode === 'encode' ? 'Plain text' : 'Encoded text'"
             :placeholder="
               mode === 'encode'
-                ? 'Ketik atau tempel teks, contoh: kopi susu & roti'
-                : 'Tempel teks ter-encode, contoh: kopi%20susu%20%26%20roti'
+                ? 'Type or paste text, for example: coffee & toast'
+                : 'Paste encoded text, for example: coffee%20%26%20toast'
             "
             :rows="10"
             :error="Boolean(error)"
           />
           <CodeArea
             v-model="output"
-            :label="mode === 'encode' ? 'Hasil encode' : 'Hasil decode'"
-            placeholder="Hasil konversi akan muncul otomatis di sini..."
+            :label="mode === 'encode' ? 'Encoded output' : 'Decoded output'"
+            placeholder="The converted result will appear here automatically..."
             :rows="10"
             readonly
           />
@@ -222,7 +222,7 @@ onBeforeUnmount(() => {
               class="rounded-md px-2.5 py-1.5 text-xs font-medium text-accent-600 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-accent-400 dark:hover:bg-accent-950/50"
               @click="urlInput = SAMPLE_URL"
             >
-              Isi contoh
+              Load sample
             </button>
           </div>
           <input
@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
             type="url"
             autocomplete="off"
             spellcheck="false"
-            placeholder="https://contoh.com/halaman?q=kata+kunci"
+            placeholder="https://example.com/page?q=search+terms"
             :aria-invalid="parseResult?.ok === false"
             class="rounded-md border border-stone-300 bg-white px-3.5 py-2.5 font-mono text-sm text-stone-900 placeholder:text-stone-400 focus:border-accent-600 focus:ring-3 focus:ring-accent-500/15 focus:outline-none dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-accent-400"
           />
@@ -248,7 +248,7 @@ onBeforeUnmount(() => {
         <div v-else-if="parseResult" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section class="flex flex-col gap-2">
             <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-              Bagian URL
+              URL parts
             </h2>
             <dl class="divide-y divide-stone-300/80 dark:divide-stone-800">
               <div
@@ -267,18 +267,18 @@ onBeforeUnmount(() => {
 
           <section class="flex flex-col gap-2">
             <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-              Parameter query ({{ parseResult.value.params.length }})
+              Query parameters ({{ parseResult.value.params.length }})
             </h2>
             <p v-if="parseResult.value.params.length === 0" class="py-2.5 text-sm text-stone-500 dark:text-stone-400">
-              URL ini tidak punya parameter query.
+              This URL has no query parameters.
             </p>
             <div v-else class="overflow-x-auto">
               <table class="w-full text-left text-sm">
                 <thead>
                   <tr class="border-b border-stone-300/80 text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
-                    <th scope="col" class="py-2 pr-4 font-medium">Nama</th>
-                    <th scope="col" class="py-2 pr-4 font-medium">Nilai (sudah di-decode)</th>
-                    <th scope="col" class="py-2 font-medium"><span class="sr-only">Aksi</span></th>
+                    <th scope="col" class="py-2 pr-4 font-medium">Name</th>
+                    <th scope="col" class="py-2 pr-4 font-medium">Value (decoded)</th>
+                    <th scope="col" class="py-2 font-medium"><span class="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-300/80 dark:divide-stone-800">
@@ -287,7 +287,7 @@ onBeforeUnmount(() => {
                       {{ param.key }}
                     </th>
                     <td class="py-2.5 pr-4 font-mono break-all text-stone-800 dark:text-stone-200">
-                      {{ param.value || '(kosong)' }}
+                      {{ param.value || '(empty)' }}
                     </td>
                     <td class="py-2.5 text-right">
                       <CopyButton :text="param.value" />

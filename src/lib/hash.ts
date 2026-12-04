@@ -22,7 +22,7 @@ function bufferToHex(buffer: ArrayBuffer): string {
 
 export async function hashBuffer(data: BufferSource): Promise<HashResults> {
   if (!globalThis.crypto?.subtle) {
-    throw new Error('Web Crypto API tidak tersedia di lingkungan browser ini.')
+    throw new Error('The Web Crypto API is not available in this browser environment.')
   }
 
   const entries = await Promise.all(
@@ -41,14 +41,14 @@ export async function hashText(text: string): Promise<HashResults> {
 
 export async function hashFile(file: File): Promise<HashResults> {
   if (file.size > MAX_HASH_FILE_SIZE) {
-    throw new Error('File terlalu besar. Ukuran maksimal yang bisa di-hash adalah 1 GB.')
+    throw new Error('File is too large. The maximum size that can be hashed is 1 GB.')
   }
 
   let buffer: ArrayBuffer
   try {
     buffer = await file.arrayBuffer()
   } catch {
-    throw new Error('Gagal membaca file. Pastikan file masih ada dan bisa diakses.')
+    throw new Error('Failed to read the file. Make sure it still exists and is accessible.')
   }
 
   return hashBuffer(buffer)

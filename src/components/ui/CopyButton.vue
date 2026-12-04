@@ -10,8 +10,8 @@ const props = withDefaults(
     size?: 'sm' | 'md'
   }>(),
   {
-    label: 'Salin',
-    copiedLabel: 'Tersalin',
+    label: 'Copy',
+    copiedLabel: 'Copied',
     disabled: false,
     size: 'sm',
   },

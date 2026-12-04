@@ -72,7 +72,7 @@ export function parseCsv(input: string, delimiter: CsvDelimiter): string[][] {
       i++
       for (;;) {
         const next = text.indexOf('"', i)
-        if (next === -1) throw new Error(`Tanda kutip yang dibuka di baris ${quoteLine} tidak ditutup.`)
+        if (next === -1) throw new Error(`The quote opened on line ${quoteLine} is never closed.`)
         const chunk = text.slice(i, next)
         line += chunk.split('\n').length - 1
         field += chunk
@@ -173,11 +173,11 @@ export function jsonToCsv(input: string, options: JsonToCsvOptions): CsvTaskResu
   try {
     data = JSON.parse(input)
   } catch (err: unknown) {
-    throw new Error(`JSON tidak valid: ${err instanceof Error ? err.message : 'format salah'}`)
+    throw new Error(`Invalid JSON: ${err instanceof Error ? err.message : 'malformed input'}`)
   }
 
   const items: unknown[] = Array.isArray(data) ? data : [data]
-  if (items.length === 0) throw new Error('Array JSON kosong, tidak ada data untuk dikonversi.')
+  if (items.length === 0) throw new Error('The JSON array is empty, so there is nothing to convert.')
 
   let table: unknown[][]
   if (items.every(isRecord)) {
@@ -207,6 +207,6 @@ export function runCsvTask(task: CsvTask): CsvTaskResult {
   try {
     return task.direction === 'csv-to-json' ? csvToJson(task.input, task.options) : jsonToCsv(task.input, task.options)
   } catch (err: unknown) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Gagal mengonversi data.' }
+    return { ok: false, error: err instanceof Error ? err.message : 'Failed to convert data.' }
   }
 }

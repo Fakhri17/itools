@@ -22,13 +22,13 @@ const MODES: readonly { value: Mode; label: string }[] = [
 ]
 
 const FORMATS: readonly { value: NumericEntityFormat; label: string }[] = [
-  { value: 'decimal', label: 'Desimal (&#233;)' },
-  { value: 'hex', label: 'Heksadesimal (&#xE9;)' },
+  { value: 'decimal', label: 'Decimal (&#233;)' },
+  { value: 'hex', label: 'Hexadecimal (&#xE9;)' },
 ]
 
 const PLACEHOLDERS: Record<Mode, string> = {
-  encode: 'Contoh: <p>Harga < Rp10.000 & gratis ongkir</p>',
-  decode: 'Contoh: &lt;p&gt;Caf&eacute; &amp; Resto&lt;/p&gt;',
+  encode: 'Example: <p>Price < $10 & free shipping</p>',
+  decode: 'Example: &lt;p&gt;Caf&eacute; &amp; Bar&lt;/p&gt;',
 }
 
 const nonAsciiId = useId()
@@ -82,7 +82,7 @@ function swap(): void {
       <div class="flex flex-wrap items-center gap-2">
         <div
           role="tablist"
-          aria-label="Mode HTML entity"
+          aria-label="HTML entity mode"
           class="inline-flex rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
@@ -109,17 +109,17 @@ function swap(): void {
           class="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
           @click="swap"
         >
-          Tukar Input & Hasil
+          Swap Input & Output
         </button>
       </div>
 
       <div v-if="mode === 'encode'" class="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div class="flex items-center gap-2">
           <input :id="nonAsciiId" v-model="encodeNonAscii" type="checkbox" class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500" />
-          <label :for="nonAsciiId" class="text-sm text-stone-700 dark:text-stone-200">Encode juga karakter non-ASCII (é, ©, emoji)</label>
+          <label :for="nonAsciiId" class="text-sm text-stone-700 dark:text-stone-200">Also encode non-ASCII characters (é, ©, emoji)</label>
         </div>
         <fieldset v-if="encodeNonAscii" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-stone-700 dark:text-stone-300">
-          <legend class="sr-only">Format entity angka</legend>
+          <legend class="sr-only">Numeric entity format</legend>
           <label v-for="item in FORMATS" :key="item.value" class="flex items-center gap-2">
             <input v-model="numericFormat" type="radio" name="html-entity-format" :value="item.value" class="h-4 w-4" />
             <span class="font-mono text-xs">{{ item.label }}</span>
@@ -129,10 +129,10 @@ function swap(): void {
 
       <p class="text-xs text-stone-500 dark:text-stone-400">
         <template v-if="mode === 'encode'">
-          Karakter <code class="font-mono">&amp; &lt; &gt; " '</code> selalu di-encode supaya aman ditampilkan di dalam HTML.
+          The characters <code class="font-mono">&amp; &lt; &gt; " '</code> are always encoded so the text is safe to display inside HTML.
         </template>
         <template v-else>
-          Mendukung entity bernama (<code class="font-mono">&amp;copy;</code>) dan angka
+          Supports named entities (<code class="font-mono">&amp;copy;</code>) and numeric ones
           (<code class="font-mono">&amp;#169;</code>, <code class="font-mono">&amp;#xA9;</code>).
         </template>
       </p>
@@ -140,14 +140,14 @@ function swap(): void {
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <CodeArea
           v-model="input"
-          :label="mode === 'encode' ? 'Teks asli' : 'Teks dengan entity'"
+          :label="mode === 'encode' ? 'Plain text' : 'Text with entities'"
           :placeholder="PLACEHOLDERS[mode]"
           :rows="10"
         />
         <CodeArea
           v-model="output"
-          :label="mode === 'encode' ? 'Hasil encode' : 'Hasil decode'"
-          placeholder="Hasil konversi akan muncul otomatis di sini..."
+          :label="mode === 'encode' ? 'Encoded output' : 'Decoded output'"
+          placeholder="The converted result will appear here automatically..."
           :rows="10"
           readonly
         />

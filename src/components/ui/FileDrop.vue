@@ -10,8 +10,8 @@ const props = withDefaults(
   }>(),
   {
     accept: '',
-    label: 'Seret dan lepas file di sini, atau klik untuk memilih',
-    hint: 'File diproses secara lokal di browser dan tidak diunggah ke server.',
+    label: 'Drag and drop a file here, or click to browse',
+    hint: 'Files are processed locally in your browser and never uploaded to a server.',
     disabled: false,
   },
 )
@@ -121,7 +121,7 @@ function clearFile(): void {
         class="inline-flex h-7 shrink-0 items-center rounded-md border border-stone-300 px-2.5 text-xs font-medium text-stone-700 transition-colors hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:border-stone-700 dark:text-stone-300 dark:hover:border-stone-400"
         @click="clearFile"
       >
-        Hapus
+        Remove
       </button>
     </div>
   </div>

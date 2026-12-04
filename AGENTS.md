@@ -80,7 +80,7 @@ import type { ToolMeta } from "@/types/tool";
 export default {
   slug: "ip-lookup", // sama dengan nama folder, kebab-case
   name: "IP Lookup",
-  description: "Cek IP publik, lokasi, dan ISP kamu.", // 1 kalimat, dipakai untuk SEO
+  description: "Look up a public IP address with its country, city, ISP, and time zone instantly.", // 1 kalimat, dipakai untuk SEO
   category: "network", // harus salah satu dari src/registry/categories.ts
   tags: ["ip", "geolocation", "isp"], // dipakai untuk search dan tools terkait
   icon: "bi-hdd-network", // class Bootstrap Icons, tanpa emoji
@@ -111,7 +111,7 @@ export default {
 - Jangan tampilkan label/badge seperti `Offline`, sumber API (misalnya `ipwho.is`), atau status (`Beta`) di kartu maupun halaman tool.
 - Data user tidak boleh dikirim ke mana pun kecuali memang inti tool (contohnya IP lookup).
 - UI responsif (mobile-first), support dark mode, elemen interaktif bisa diakses keyboard.
-- Teks UI dalam bahasa Indonesia, nama variabel dan fungsi dalam bahasa Inggris.
+- Teks UI (label, pesan error, meta, SEO) dalam bahasa Inggris, kecuali fitur yang memang butuh bahasa Indonesia (misalnya output Terbilang atau satuan ons/kuintal). Format angka tampilan pakai `en-US`, tanggal pakai `en-GB`. Nama variabel dan fungsi dalam bahasa Inggris.
 - Jangan menambah fitur, halaman, atau refactor di luar yang diminta.
 
 ## Performa

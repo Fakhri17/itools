@@ -37,7 +37,7 @@ function resolveColor(input: string): ColorState {
     const parsed = parseColor(input)
     return { ok: true, parsed, formats: formatColor(parsed.color) }
   } catch (err: unknown) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Warna tidak valid.' }
+    return { ok: false, error: err instanceof Error ? err.message : 'Invalid color.' }
   }
 }
 
@@ -55,7 +55,7 @@ const contrast = computed(() => {
   if (!foreground.value.ok || !background.value.ok) return null
   const ratio = contrastRatio(foreground.value.parsed.color, background.value.parsed.color)
   return {
-    ratioText: `${(Math.floor(ratio * 100) / 100).toLocaleString('id-ID', { minimumFractionDigits: 2 })} : 1`,
+    ratioText: `${(Math.floor(ratio * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })} : 1`,
     checks: checkContrast(ratio),
     style: { color: foreground.value.formats.rgb, backgroundColor: background.value.formats.rgb },
   }
@@ -92,14 +92,14 @@ const pickerClass =
       <section class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div class="flex flex-col gap-3">
           <label :for="colorInputId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">
-            Kode warna
+            Color value
           </label>
           <div class="flex items-center gap-2">
             <input
               :id="colorPickerId"
               type="color"
               :value="pickerValue"
-              aria-label="Pilih warna"
+              aria-label="Pick a color"
               :class="pickerClass"
               @input="onPickerInput"
             />
@@ -119,7 +119,7 @@ const pickerClass =
             {{ foreground.error }}
           </p>
           <p v-else class="text-xs text-stone-500 dark:text-stone-400">
-            Mendukung HEX (3, 4, 6, 8 digit), rgb(), hsl(), dan oklch(), termasuk alpha.
+            Supports HEX (3, 4, 6, or 8 digits), rgb(), hsl(), and oklch(), including alpha.
           </p>
 
           <div
@@ -131,7 +131,7 @@ const pickerClass =
 
         <div class="flex flex-col gap-2">
           <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Hasil konversi
+            Conversions
           </h2>
           <dl v-if="foreground.ok" class="divide-y divide-stone-300/80 dark:divide-stone-800">
             <div v-for="item in FORMAT_LABELS" :key="item.key" class="flex items-center gap-3 py-2.5">
@@ -143,33 +143,33 @@ const pickerClass =
             </div>
           </dl>
           <p v-else class="py-2 text-sm text-stone-500 dark:text-stone-400">
-            Masukkan warna yang valid untuk melihat hasilnya.
+            Enter a valid color to see the results.
           </p>
           <p
             v-if="foreground.ok && foreground.parsed.outOfGamut"
             class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
           >
-            Warna OKLCH ini berada di luar jangkauan sRGB, jadi nilai HEX, RGB, dan HSL adalah versi terdekatnya.
+            This OKLCH color is outside the sRGB gamut, so the HEX, RGB, and HSL values are the closest match.
           </p>
         </div>
       </section>
 
       <section class="flex flex-col gap-4 border-t border-stone-300/80 pt-6 dark:border-stone-800">
         <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-          Cek kontras WCAG
+          WCAG contrast check
         </h2>
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div class="flex flex-col gap-3">
             <label :for="backgroundInputId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">
-              Warna latar
+              Background color
             </label>
             <div class="flex items-center gap-2">
               <input
                 :id="backgroundPickerId"
                 type="color"
                 :value="backgroundPickerValue"
-                aria-label="Pilih warna latar"
+                aria-label="Pick a background color"
                 :class="pickerClass"
                 @input="onBackgroundPickerInput"
               />
@@ -190,14 +190,14 @@ const pickerClass =
                 @click="swapColors"
               >
                 <i class="bi bi-arrow-left-right leading-none" aria-hidden="true" />
-                <span>Tukar</span>
+                <span>Swap</span>
               </button>
             </div>
             <p v-if="!background.ok" :id="backgroundErrorId" role="alert" class="text-xs text-rose-700 dark:text-rose-400">
               {{ background.error }}
             </p>
             <p v-else class="text-xs text-stone-500 dark:text-stone-400">
-              Warna utama dipakai sebagai warna teks di atas warna latar ini.
+              The main color is used as the text color on top of this background.
             </p>
 
             <div
@@ -205,14 +205,14 @@ const pickerClass =
               class="flex flex-col gap-1 rounded-lg border border-stone-300/80 p-5 dark:border-stone-800"
               :style="contrast.style"
             >
-              <p class="font-display text-2xl font-bold">Teks besar 24px</p>
-              <p class="text-[15px]">Contoh teks normal untuk melihat keterbacaan warna.</p>
+              <p class="font-display text-2xl font-bold">Large text 24px</p>
+              <p class="text-[15px]">Sample normal text to check color readability.</p>
             </div>
           </div>
 
           <div v-if="contrast" class="flex flex-col gap-3">
             <div>
-              <p class="text-sm text-stone-600 dark:text-stone-400">Rasio kontras</p>
+              <p class="text-sm text-stone-600 dark:text-stone-400">Contrast ratio</p>
               <p class="font-mono text-3xl font-medium tabular-nums text-stone-950 dark:text-white" aria-live="polite">
                 {{ contrast.ratioText }}
               </p>
@@ -230,12 +230,12 @@ const pickerClass =
                   ]"
                 >
                   <i :class="['bi leading-none', check.passed ? 'bi-check-circle-fill' : 'bi-x-circle-fill']" aria-hidden="true" />
-                  {{ check.passed ? 'Lolos' : 'Gagal' }}
+                  {{ check.passed ? 'Pass' : 'Fail' }}
                 </span>
               </li>
             </ul>
             <p class="text-xs text-stone-500 dark:text-stone-400">
-              Teks besar berarti minimal 24px, atau 18,66px jika tebal. Alpha pada warna latar diabaikan.
+              Large text means at least 24px, or 18.66px if bold. Alpha in the background color is ignored.
             </p>
           </div>
         </div>

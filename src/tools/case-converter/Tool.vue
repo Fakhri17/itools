@@ -49,18 +49,18 @@ onBeforeUnmount(() => {
     <div class="flex flex-col gap-6">
       <CodeArea
         v-model="input"
-        label="Teks"
-        placeholder="Ketik atau tempel teks, misalnya: nama pengguna baru"
+        label="Text"
+        placeholder="Type or paste text, for example: new user name"
         :rows="6"
         :show-copy="false"
       />
 
       <section class="flex flex-col gap-2">
         <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-          Hasil
+          Results
         </h2>
         <p class="text-xs text-stone-500 dark:text-stone-400">
-          Format seperti camelCase dan snake_case diproses per baris, jadi daftar nama bisa dikonversi sekaligus.
+          Formats like camelCase and snake_case are applied per line, so you can convert a whole list of names at once.
         </p>
         <ul class="mt-1 divide-y divide-stone-300/80 dark:divide-stone-800">
           <li

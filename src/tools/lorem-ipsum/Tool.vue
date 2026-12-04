@@ -6,9 +6,9 @@ import { LOREM_LIMITS, generateLorem, type LoremUnit } from '@/lib/loremIpsum'
 import meta from './meta'
 
 const UNITS: readonly { value: LoremUnit; label: string }[] = [
-  { value: 'paragraphs', label: 'Paragraf' },
-  { value: 'sentences', label: 'Kalimat' },
-  { value: 'words', label: 'Kata' },
+  { value: 'paragraphs', label: 'Paragraphs' },
+  { value: 'sentences', label: 'Sentences' },
+  { value: 'words', label: 'Words' },
 ]
 
 const countId = useId()
@@ -47,7 +47,7 @@ watch([unit, countValue, startWithLorem, asHtml], generate, { immediate: true })
       <div class="flex flex-wrap items-end gap-x-5 gap-y-4">
         <div class="flex flex-col gap-1.5">
           <label :for="countId" class="font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Jumlah
+            Count
           </label>
           <input
             :id="countId"
@@ -70,7 +70,7 @@ watch([unit, countValue, startWithLorem, asHtml], generate, { immediate: true })
 
         <div
           role="group"
-          aria-label="Satuan"
+          aria-label="Unit"
           class="inline-flex rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
@@ -97,26 +97,26 @@ watch([unit, countValue, startWithLorem, asHtml], generate, { immediate: true })
           @click="generate"
         >
           <i class="bi bi-arrow-clockwise leading-none" aria-hidden="true" />
-          Buat ulang
+          Regenerate
         </button>
       </div>
 
       <p v-if="countValue === null" :id="countErrorId" class="-mt-2 text-xs text-rose-700 dark:text-rose-400">
-        Jumlah harus bilangan bulat 1–{{ limit.toLocaleString('id-ID') }}.
+        Count must be a whole number from 1 to {{ limit.toLocaleString('en-US') }}.
       </p>
 
       <div class="flex flex-wrap gap-x-6 gap-y-2">
         <div class="flex items-center gap-2">
           <input :id="startId" v-model="startWithLorem" type="checkbox" class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500" />
-          <label :for="startId" class="text-sm text-stone-700 dark:text-stone-200">Mulai dengan "Lorem ipsum dolor sit amet"</label>
+          <label :for="startId" class="text-sm text-stone-700 dark:text-stone-200">Start with "Lorem ipsum dolor sit amet"</label>
         </div>
         <div class="flex items-center gap-2">
           <input :id="htmlId" v-model="asHtml" type="checkbox" class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500" />
-          <label :for="htmlId" class="text-sm text-stone-700 dark:text-stone-200">Bungkus dengan tag &lt;p&gt;</label>
+          <label :for="htmlId" class="text-sm text-stone-700 dark:text-stone-200">Wrap in &lt;p&gt; tags</label>
         </div>
       </div>
 
-      <CodeArea v-model="output" label="Hasil" :rows="14" readonly />
+      <CodeArea v-model="output" label="Output" :rows="14" readonly />
     </div>
   </ToolLayout>
 </template>

@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'cron-parser',
   name: 'Cron Expression Parser',
-  description: 'Terjemahkan ekspresi cron ke bahasa Indonesia dan lihat jadwal eksekusi berikutnya.',
+  description: 'Translate cron expressions into plain English and see the upcoming run times.',
   category: 'developer',
   tags: ['cron', 'crontab', 'jadwal', 'schedule', 'scheduler', 'linux', 'job'],
   icon: 'bi-clock-history',

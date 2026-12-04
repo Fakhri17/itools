@@ -9,11 +9,11 @@ const NEXT_RUN_COUNT = 8
 const CLOCK_INTERVAL_MS = 30_000
 
 const PRESETS: readonly { expression: string; label: string }[] = [
-  { expression: '*/5 * * * *', label: 'Tiap 5 menit' },
-  { expression: '0 * * * *', label: 'Tiap jam' },
-  { expression: '0 9 * * 1-5', label: 'Hari kerja 09:00' },
-  { expression: '30 2 * * 0', label: 'Minggu 02:30' },
-  { expression: '0 0 1 * *', label: 'Awal bulan' },
+  { expression: '*/5 * * * *', label: 'Every 5 minutes' },
+  { expression: '0 * * * *', label: 'Hourly' },
+  { expression: '0 9 * * 1-5', label: 'Weekdays 09:00' },
+  { expression: '30 2 * * 0', label: 'Sunday 02:30' },
+  { expression: '0 0 1 * *', label: 'Start of month' },
   { expression: '@yearly', label: '@yearly' },
 ]
 
@@ -36,7 +36,7 @@ const parsed = computed<{ ok: true; value: ParsedCron } | { ok: false; error: st
   try {
     return { ok: true, value: parseCron(expression.value) }
   } catch (err: unknown) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Ekspresi cron tidak valid.' }
+    return { ok: false, error: err instanceof Error ? err.message : 'Invalid cron expression.' }
   }
 })
 
@@ -53,7 +53,7 @@ const fieldRows = computed(() => {
 })
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-const runFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeStyle: 'short' })
+const runFormatter = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeStyle: 'short' })
 
 const nextRuns = computed(() => {
   if (!parsed.value.ok) return []
@@ -69,7 +69,7 @@ const nextRuns = computed(() => {
   <ToolLayout :meta="meta">
     <div class="flex flex-col gap-6">
       <div class="flex flex-col gap-2">
-        <label :for="inputId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">Ekspresi cron</label>
+        <label :for="inputId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">Cron expression</label>
         <div class="flex items-center gap-2">
           <input
             :id="inputId"
@@ -89,7 +89,7 @@ const nextRuns = computed(() => {
           />
           <CopyButton :text="expression.trim()" size="md" />
         </div>
-        <p class="font-mono text-xs text-stone-500 dark:text-stone-400">menit · jam · tanggal · bulan · hari</p>
+        <p class="font-mono text-xs text-stone-500 dark:text-stone-400">minute · hour · day of month · month · day of week</p>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="preset in PRESETS"
@@ -120,7 +120,7 @@ const nextRuns = computed(() => {
         <div class="grid grid-cols-1 gap-6 border-t border-stone-300/80 pt-5 lg:grid-cols-2 dark:border-stone-800">
           <section class="flex flex-col gap-2">
             <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-              Rincian kolom
+              Field breakdown
             </h2>
             <dl class="divide-y divide-stone-300/80 dark:divide-stone-800">
               <div v-for="row in fieldRows" :key="row.id" class="grid grid-cols-[5rem_5rem_1fr] items-baseline gap-3 py-2">
@@ -133,7 +133,7 @@ const nextRuns = computed(() => {
 
           <section class="flex flex-col gap-2">
             <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-              Jadwal berikutnya
+              Next runs
             </h2>
             <ol v-if="nextRuns.length" class="divide-y divide-stone-300/80 dark:divide-stone-800">
               <li v-for="(run, index) in nextRuns" :key="run.key" class="flex items-baseline gap-3 py-2">
@@ -145,9 +145,9 @@ const nextRuns = computed(() => {
               v-else
               class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
             >
-              Ekspresi ini tidak akan pernah berjalan, misalnya karena tanggalnya tidak ada di bulan yang dipilih.
+              This expression will never run, for example because the date doesn't exist in the selected month.
             </p>
-            <p class="text-xs text-stone-500 dark:text-stone-400">Zona waktu: {{ timeZone }}</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Time zone: {{ timeZone }}</p>
           </section>
         </div>
       </template>

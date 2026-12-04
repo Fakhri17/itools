@@ -20,7 +20,7 @@ const categoryTools = computed(() => getToolsByCategory(categoryId.value))
         aria-label="Breadcrumb"
         class="flex items-center gap-2 font-mono text-xs text-stone-500 dark:text-stone-400"
       >
-        <RouterLink to="/" class="hover:text-accent-700 dark:hover:text-accent-400">Beranda</RouterLink>
+        <RouterLink to="/" class="hover:text-accent-700 dark:hover:text-accent-400">Home</RouterLink>
         <span aria-hidden="true" class="text-stone-300 dark:text-stone-600">/</span>
         <span class="text-stone-800 dark:text-stone-200" aria-current="page">{{ category.name }}</span>
       </nav>
@@ -54,13 +54,13 @@ const categoryTools = computed(() => getToolsByCategory(categoryId.value))
       class="flex flex-col items-center gap-4 rounded-lg border border-dashed border-stone-400 px-6 py-12 text-center dark:border-stone-700"
     >
       <p class="text-sm text-stone-600 dark:text-stone-400">
-        Belum ada tool di kategori ini. Segera hadir!
+        No tools in this category yet. Coming soon!
       </p>
       <RouterLink
         to="/"
         class="inline-flex h-10 items-center rounded-md bg-stone-950 px-4 text-sm font-medium text-white transition-colors hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-accent-400"
       >
-        Kembali ke Beranda
+        Back to Home
       </RouterLink>
     </div>
   </div>
@@ -68,17 +68,17 @@ const categoryTools = computed(() => getToolsByCategory(categoryId.value))
   <div v-else class="flex flex-col items-start gap-3 py-12">
     <p class="font-mono text-sm text-accent-700 dark:text-accent-400">404</p>
     <h1 class="text-3xl font-bold text-stone-950 sm:text-4xl dark:text-white">
-      Kategori tidak ditemukan
+      Category not found
     </h1>
     <p class="max-w-md text-[15px] text-stone-600 dark:text-stone-400">
-      Kategori yang kamu cari tidak tersedia di itools.
+      The category you're looking for doesn't exist on itools.
     </p>
     <RouterLink
       to="/"
       class="mt-3 inline-flex h-10 items-center gap-2 rounded-md bg-stone-950 px-4 text-sm font-medium text-white transition-colors hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-accent-400"
     >
       <i class="bi bi-arrow-left leading-none" aria-hidden="true" />
-      Kembali ke Beranda
+      Back to Home
     </RouterLink>
   </div>
 </template>

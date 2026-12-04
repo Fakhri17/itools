@@ -22,12 +22,12 @@ for (const [path, module] of Object.entries(metaModules)) {
   if (import.meta.env.DEV) {
     if (meta.slug !== folderName) {
       console.warn(
-        `[itools registry] Slug "${meta.slug}" tidak sesuai dengan nama folder "${folderName}" (${path}).`,
+        `[itools registry] Slug "${meta.slug}" does not match folder name "${folderName}" (${path}).`,
       )
     }
     if (!isValidCategory(meta.category)) {
       console.warn(
-        `[itools registry] Kategori "${String(meta.category)}" pada tool "${meta.slug}" tidak dikenal.`,
+        `[itools registry] Unknown category "${String(meta.category)}" in tool "${meta.slug}".`,
       )
     }
   }
@@ -38,7 +38,7 @@ for (const [path, module] of Object.entries(metaModules)) {
   if (!componentLoader) {
     if (import.meta.env.DEV) {
       console.warn(
-        `[itools registry] File Tool.vue tidak ditemukan untuk tool "${meta.slug}" di ${componentPath}.`,
+        `[itools registry] Tool.vue not found for tool "${meta.slug}" at ${componentPath}.`,
       )
     }
     continue

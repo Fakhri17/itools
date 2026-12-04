@@ -11,9 +11,9 @@ const LARGE_INPUT_DELAY_MS = 200
 const MAX_SLUG_LENGTH = 500
 
 const SEPARATORS: readonly { value: SlugSeparator; label: string }[] = [
-  { value: '-', label: 'Strip (-)' },
-  { value: '_', label: 'Garis bawah (_)' },
-  { value: '.', label: 'Titik (.)' },
+  { value: '-', label: 'Hyphen (-)' },
+  { value: '_', label: 'Underscore (_)' },
+  { value: '.', label: 'Dot (.)' },
 ]
 
 const lowercaseId = useId()
@@ -62,7 +62,7 @@ onBeforeUnmount(() => {
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div
           role="group"
-          aria-label="Pemisah"
+          aria-label="Separator"
           class="inline-flex flex-wrap rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800"
         >
           <button
@@ -84,11 +84,11 @@ onBeforeUnmount(() => {
 
         <div class="flex items-center gap-2">
           <input :id="lowercaseId" v-model="lowercase" type="checkbox" class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500" />
-          <label :for="lowercaseId" class="text-sm text-stone-700 dark:text-stone-200">Huruf kecil semua</label>
+          <label :for="lowercaseId" class="text-sm text-stone-700 dark:text-stone-200">All lowercase</label>
         </div>
 
         <div class="flex items-center gap-2">
-          <label :for="maxLengthId" class="text-sm text-stone-700 dark:text-stone-200">Panjang maksimum</label>
+          <label :for="maxLengthId" class="text-sm text-stone-700 dark:text-stone-200">Max length</label>
           <input
             :id="maxLengthId"
             v-model.number="maxLength"
@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
             :max="MAX_SLUG_LENGTH"
             step="1"
             inputmode="numeric"
-            placeholder="Bebas"
+            placeholder="No limit"
             :aria-invalid="maxLengthInvalid"
             :class="[
               'h-9 w-24 rounded-md border bg-white px-3 font-mono text-sm text-stone-900 placeholder:text-stone-400 focus:ring-2 focus:outline-none dark:bg-stone-950 dark:text-stone-100',
@@ -110,21 +110,21 @@ onBeforeUnmount(() => {
       </div>
 
       <p v-if="maxLengthInvalid" class="-mt-2 text-xs text-rose-700 dark:text-rose-400">
-        Panjang maksimum harus bilangan bulat 1–{{ MAX_SLUG_LENGTH }}.
+        Max length must be a whole number from 1 to {{ MAX_SLUG_LENGTH }}.
       </p>
       <p v-else class="-mt-2 text-xs text-stone-500 dark:text-stone-400">
-        Setiap baris menjadi satu slug. Huruf beraksen diubah ke huruf dasar dan &amp; menjadi "dan".
+        Each line becomes one slug. Accented letters are converted to plain letters and &amp; becomes "and".
       </p>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <CodeArea
           v-model="input"
-          label="Teks"
-          placeholder="Contoh: 10 Tips Belajar Vue 3 & TypeScript untuk Pemula!"
+          label="Text"
+          placeholder="Example: 10 Tips for Learning Vue 3 & TypeScript!"
           :rows="10"
           :show-copy="false"
         />
-        <CodeArea v-model="output" label="Slug" placeholder="10-tips-belajar-vue-3-dan-typescript-untuk-pemula" :rows="10" readonly />
+        <CodeArea v-model="output" label="Slug" placeholder="10-tips-for-learning-vue-3-and-typescript" :rows="10" readonly />
       </div>
     </div>
   </ToolLayout>

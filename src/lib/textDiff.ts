@@ -222,7 +222,7 @@ function computeEdits(oldTokens: string[], newTokens: string[], options: DiffOpt
 
 export function computeDiff({ original, modified, options }: DiffRequest): DiffResult {
   if (original.length > MAX_DIFF_INPUT_CHARS || modified.length > MAX_DIFF_INPUT_CHARS) {
-    throw new Error(`Setiap teks maksimal ${MAX_DIFF_INPUT_CHARS.toLocaleString('id-ID')} karakter.`)
+    throw new Error(`Each text can be at most ${MAX_DIFF_INPUT_CHARS.toLocaleString('en-US')} characters.`)
   }
 
   const oldTokens = tokenize(original, options.mode)

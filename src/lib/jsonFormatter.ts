@@ -31,7 +31,7 @@ function positionToLineColumn(input: string, position: number): { line: number; 
 }
 
 function parseJsonSyntaxError(input: string, error: unknown): JsonErrorDetail {
-  const message = error instanceof Error ? error.message : 'JSON tidak valid.'
+  const message = error instanceof Error ? error.message : 'Invalid JSON.'
 
   const lineColMatch = message.match(/line\s+(\d+)\s+column\s+(\d+)/i)
   if (lineColMatch?.[1] && lineColMatch[2]) {
@@ -70,7 +70,7 @@ function parseJson(input: string): ParseResult {
     return {
       ok: false,
       error: {
-        message: 'Input JSON masih kosong.',
+        message: 'JSON input is empty.',
         line: null,
         column: null,
         position: null,

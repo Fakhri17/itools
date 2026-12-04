@@ -15,7 +15,7 @@ function stripPrefix(digits: string, base: number): string {
 }
 
 export function parseInteger(raw: string, base: number): bigint {
-  if (!isValidBase(base)) throw new Error(`Basis harus bilangan bulat ${MIN_BASE}–${MAX_BASE}.`)
+  if (!isValidBase(base)) throw new Error(`Base must be an integer from ${MIN_BASE} to ${MAX_BASE}.`)
 
   let digits = raw.trim().replace(/[\s_]/g, '')
   let negative = false
@@ -25,15 +25,15 @@ export function parseInteger(raw: string, base: number): bigint {
   }
   digits = stripPrefix(digits, base).toLowerCase()
 
-  if (!digits) throw new Error('Masukkan angka yang ingin dikonversi.')
+  if (!digits) throw new Error('Enter a number to convert.')
   if (digits.length > MAX_INPUT_DIGITS) {
-    throw new Error(`Angka maksimal ${MAX_INPUT_DIGITS.toLocaleString('id-ID')} digit.`)
+    throw new Error(`Numbers can be at most ${MAX_INPUT_DIGITS.toLocaleString('en-US')} digits long.`)
   }
 
   for (const char of digits) {
     const value = DIGITS.indexOf(char)
     if (value === -1 || value >= base) {
-      throw new Error(`Karakter "${char}" tidak valid untuk basis ${base}.`)
+      throw new Error(`Character "${char}" is not valid in base ${base}.`)
     }
   }
 

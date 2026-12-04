@@ -60,10 +60,10 @@ export interface Size {
 
 export function validateInputFile(file: File): string | null {
   if (!(ACCEPTED_INPUT_TYPES as readonly string[]).includes(file.type)) {
-    return 'Format file tidak didukung. Gunakan JPEG, PNG, WebP, GIF, BMP, atau AVIF.'
+    return 'Unsupported file format. Use JPEG, PNG, WebP, GIF, BMP, or AVIF.'
   }
   if (file.size > MAX_INPUT_BYTES) {
-    return 'Ukuran file melebihi batas 50 MB.'
+    return 'The file exceeds the 50 MB size limit.'
   }
   return null
 }
@@ -85,7 +85,7 @@ export function getExtension(mimeType: string): string {
 }
 
 export function buildOutputName(originalName: string, mimeType: string, suffix = 'min'): string {
-  const base = originalName.replace(/\.[^.]+$/, '') || 'gambar'
+  const base = originalName.replace(/\.[^.]+$/, '') || 'image'
   return `${base}-${suffix}.${getExtension(mimeType)}`
 }
 
@@ -99,7 +99,7 @@ export function canEncodeOffscreen(): boolean {
 type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
 function drawBitmap(context: Context2D | null, bitmap: ImageBitmap, size: Size, format: OutputFormat): void {
-  if (!context) throw new Error('Browser tidak dapat membuat canvas untuk memproses gambar.')
+  if (!context) throw new Error('The browser could not create a canvas to process the image.')
   if (format === 'image/jpeg') {
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, size.width, size.height)
@@ -122,7 +122,7 @@ function encodeWithElement(bitmap: ImageBitmap, size: Size, options: EncodeOptio
   drawBitmap(canvas.getContext('2d'), bitmap, size, options.format)
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Gagal menyimpan hasil gambar.'))),
+      (blob) => (blob ? resolve(blob) : reject(new Error('Failed to save the output image.'))),
       options.format,
       options.quality,
     )
@@ -138,7 +138,7 @@ export async function renderImage(
   try {
     bitmap = await createImageBitmap(file)
   } catch {
-    throw new Error('Gambar tidak dapat dibaca. File mungkin rusak atau formatnya tidak didukung browser ini.')
+    throw new Error('The image could not be read. The file may be corrupt or its format unsupported by this browser.')
   }
 
   try {
@@ -167,7 +167,7 @@ export function compressImage({ file, options }: CompressRequest): Promise<Compr
     (source) => {
       const target = fitWithin(source, options.maxWidth, options.maxHeight)
       if (target.width * target.height > MAX_OUTPUT_PIXELS) {
-        throw new Error('Dimensi hasil terlalu besar. Isi lebar atau tinggi maksimum agar gambar diperkecil.')
+        throw new Error('Output dimensions are too large. Set a maximum width or height to scale the image down.')
       }
       return target
     },

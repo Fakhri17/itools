@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
   </Teleport>
 
   <aside
-    aria-label="Navigasi kategori"
+    aria-label="Category navigation"
     :class="[
       'fixed inset-y-0 left-0 z-50 w-72 shrink-0 transform border-r border-stone-900/10 bg-paper px-5 py-6 transition-transform duration-200 lg:static lg:z-auto lg:block lg:w-52 lg:translate-x-0 lg:border-r-0 lg:bg-transparent lg:p-0 dark:border-white/10 dark:bg-stone-950 lg:dark:bg-transparent',
       open ? 'translate-x-0' : '-translate-x-full',
@@ -64,7 +64,7 @@ onBeforeUnmount(() => {
       <span class="font-display text-xl font-bold tracking-tight text-stone-950 dark:text-white">Menu</span>
       <button
         type="button"
-        aria-label="Tutup menu kategori"
+        aria-label="Close category menu"
         class="inline-flex size-9 items-center justify-center rounded-md text-stone-600 hover:bg-stone-900/5 focus-visible:outline-2 focus-visible:outline-accent-500 dark:text-stone-300 dark:hover:bg-white/10"
         @click="emit('close')"
       >
@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
           to="/"
           :class="[linkBase, route.name === 'home' ? linkActive : linkIdle]"
         >
-          <span>Semua tools</span>
+          <span>All tools</span>
           <span class="font-mono text-xs tabular-nums text-stone-400 dark:text-stone-500">
             {{ tools.length }}
           </span>
@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
       <p
         class="mt-7 mb-2 font-mono text-[11px] font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
       >
-        Kategori
+        Categories
       </p>
 
       <div class="flex flex-col border-l border-stone-300 dark:border-stone-800">

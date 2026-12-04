@@ -15,9 +15,9 @@ import meta from './meta'
 const WORKER_THRESHOLD_CHARS = 200_000
 
 const SUCCESS_MESSAGES: Record<JsonAction, string> = {
-  format: 'JSON valid dan berhasil diformat.',
-  minify: 'JSON valid dan berhasil diminify.',
-  validate: 'JSON valid.',
+  format: 'Valid JSON, formatted successfully.',
+  minify: 'Valid JSON, minified successfully.',
+  validate: 'Valid JSON.',
 }
 
 const SAMPLE_JSON = JSON.stringify(
@@ -78,7 +78,7 @@ async function execute(action: JsonAction): Promise<void> {
   } catch (err: unknown) {
     if (isAbortError(err) || token !== requestCounter) return
     errorDetail.value = {
-      message: err instanceof Error ? err.message : 'Gagal memproses JSON.',
+      message: err instanceof Error ? err.message : 'Failed to process JSON.',
       line: null,
       column: null,
       position: null,
@@ -134,24 +134,24 @@ onBeforeUnmount(() => {
           class="rounded-md border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
           @click="execute('validate')"
         >
-          Validasi
+          Validate
         </button>
         <span
           v-if="processing"
           role="status"
           class="text-xs text-stone-500 dark:text-stone-400"
         >
-          Memproses JSON besar...
+          Processing large JSON...
         </span>
 
         <label class="ml-auto flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300">
-          <span>Indentasi</span>
+          <span>Indentation</span>
           <select
             v-model="indentOption"
             class="rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
           >
-            <option value="2">2 spasi</option>
-            <option value="4">4 spasi</option>
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
             <option value="tab">Tab</option>
           </select>
         </label>
@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
           class="rounded-md px-2.5 py-1.5 text-xs font-medium text-accent-600 hover:bg-accent-50 dark:text-accent-400 dark:hover:bg-accent-950/50"
           @click="loadSample"
         >
-          Isi contoh
+          Load sample
         </button>
       </div>
 
@@ -170,11 +170,11 @@ onBeforeUnmount(() => {
         role="alert"
         class="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
       >
-        <p class="font-medium">JSON tidak valid</p>
+        <p class="font-medium">Invalid JSON</p>
         <p class="mt-0.5 font-mono text-xs">{{ errorDetail.message }}</p>
         <p v-if="errorDetail.line !== null && errorDetail.column !== null" class="mt-1 text-xs">
-          Posisi error: Baris {{ errorDetail.line }}, Kolom {{ errorDetail.column }}
-          <span v-if="errorDetail.position !== null">(indeks {{ errorDetail.position }})</span>
+          Error at line {{ errorDetail.line }}, column {{ errorDetail.column }}
+          <span v-if="errorDetail.position !== null">(index {{ errorDetail.position }})</span>
         </p>
       </div>
 
@@ -189,15 +189,15 @@ onBeforeUnmount(() => {
         <CodeArea
           v-model="input"
           label="Input JSON"
-          placeholder='Tempel JSON di sini, contoh: {"halo":"dunia"}'
+          placeholder='Paste JSON here, for example: {"hello":"world"}'
           :rows="12"
           :error="errorDetail !== null"
           @clear="handleClear"
         />
         <CodeArea
           v-model="output"
-          label="Hasil"
-          placeholder="Hasil format atau minify akan muncul di sini..."
+          label="Output"
+          placeholder="Formatted or minified JSON will appear here..."
           :rows="12"
           readonly
         />

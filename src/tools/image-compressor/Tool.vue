@@ -62,7 +62,7 @@ const heightLimit = computed(() => parseDimension(maxHeight.value))
 const dimensionError = computed(() =>
   widthLimit.value.valid && heightLimit.value.valid
     ? ''
-    : `Lebar dan tinggi maksimum harus bilangan bulat 1–${MAX_DIMENSION.toLocaleString('id-ID')}.`,
+    : `Max width and height must be whole numbers from 1 to ${MAX_DIMENSION.toLocaleString('en-US')}.`,
 )
 const isLossy = computed(() => OUTPUT_FORMATS.find((item) => item.value === format.value)?.lossy ?? false)
 
@@ -100,7 +100,7 @@ async function runCompression(): Promise<void> {
     if (isAbortError(err)) return
     if (token === requestCounter) {
       setProcessed(null)
-      error.value = err instanceof Error ? err.message : 'Gagal memproses gambar.'
+      error.value = err instanceof Error ? err.message : 'Failed to process the image.'
     }
   } finally {
     if (token === requestCounter) loading.value = false
@@ -142,12 +142,12 @@ onBeforeUnmount(() => {
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('id-ID', { maximumFractionDigits: 1 })} KB`
-  return `${(bytes / (1024 * 1024)).toLocaleString('id-ID', { maximumFractionDigits: 2 })} MB`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('en-US', { maximumFractionDigits: 1 })} KB`
+  return `${(bytes / (1024 * 1024)).toLocaleString('en-US', { maximumFractionDigits: 2 })} MB`
 }
 
 function formatDimensions(width: number, height: number): string {
-  return `${width.toLocaleString('id-ID')} × ${height.toLocaleString('id-ID')} px`
+  return `${width.toLocaleString('en-US')} × ${height.toLocaleString('en-US')} px`
 }
 
 const summary = computed(() => {
@@ -162,14 +162,14 @@ const summary = computed(() => {
 
   return {
     items: [
-      { label: 'Asli', size: formatBytes(current.size), dimensions: formatDimensions(output.sourceWidth, output.sourceHeight) },
-      { label: 'Hasil', size: formatBytes(output.blob.size), dimensions: formatDimensions(output.width, output.height) },
+      { label: 'Original', size: formatBytes(current.size), dimensions: formatDimensions(output.sourceWidth, output.sourceHeight) },
+      { label: 'Output', size: formatBytes(output.blob.size), dimensions: formatDimensions(output.width, output.height) },
     ],
-    changeText: `${change > 0 ? '+' : ''}${change.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`,
+    changeText: `${change > 0 ? '+' : ''}${change.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`,
     grew: change > 0,
     formatWarning:
       output.blob.type !== requestedFormat
-        ? `Browser ini belum mendukung ekspor ke ${requestedLabel}, jadi hasil disimpan sebagai ${outputFormat?.label ?? output.blob.type}.`
+        ? `This browser can't export to ${requestedLabel} yet, so the output was saved as ${outputFormat?.label ?? output.blob.type}.`
         : '',
     downloadName: buildOutputName(current.name, output.blob.type),
     url: result.url,
@@ -182,8 +182,8 @@ const summary = computed(() => {
     <div class="flex flex-col gap-6">
       <FileDrop
         :accept="ACCEPTED_INPUT_TYPES.join(',')"
-        label="Seret dan lepas gambar di sini, atau klik untuk memilih"
-        hint="JPEG, PNG, WebP, GIF, BMP, atau AVIF hingga 50 MB. Gambar diproses secara lokal di browser."
+        label="Drag and drop an image here, or click to browse"
+        hint="JPEG, PNG, WebP, GIF, BMP, or AVIF up to 50 MB. Images are processed locally in your browser."
         @select="handleFileSelect"
         @clear="reset"
       />
@@ -191,7 +191,7 @@ const summary = computed(() => {
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <fieldset class="flex flex-col gap-2">
           <legend class="mb-2 font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Format hasil
+            Output format
           </legend>
           <div class="inline-flex w-fit rounded-md border border-stone-200 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-800">
             <button
@@ -218,7 +218,7 @@ const summary = computed(() => {
               :for="qualityId"
               class="font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400"
             >
-              Kualitas
+              Quality
             </label>
             <span class="font-mono text-sm tabular-nums text-stone-900 dark:text-stone-100">
               {{ isLossy ? `${quality}%` : '—' }}
@@ -235,17 +235,17 @@ const summary = computed(() => {
             class="w-full cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-50"
           />
           <p v-if="!isLossy" class="text-xs text-stone-500 dark:text-stone-400">
-            PNG bersifat lossless sehingga pengaturan kualitas tidak dipakai.
+            PNG is lossless, so the quality setting is not used.
           </p>
         </div>
 
         <div class="flex flex-col gap-2 sm:col-span-2">
           <span class="font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Ukuran maksimum
+            Max size
           </span>
           <div class="flex flex-wrap items-end gap-4">
             <div class="flex flex-col gap-1.5">
-              <label :for="widthId" class="text-sm font-medium text-stone-700 dark:text-stone-200">Lebar (px)</label>
+              <label :for="widthId" class="text-sm font-medium text-stone-700 dark:text-stone-200">Width (px)</label>
               <input
                 :id="widthId"
                 v-model.number="maxWidth"
@@ -254,7 +254,7 @@ const summary = computed(() => {
                 :max="MAX_DIMENSION"
                 step="1"
                 inputmode="numeric"
-                placeholder="Asli"
+                placeholder="Original"
                 :aria-invalid="!widthLimit.valid"
                 :aria-describedby="dimensionError ? dimensionErrorId : undefined"
                 :class="[
@@ -266,7 +266,7 @@ const summary = computed(() => {
               />
             </div>
             <div class="flex flex-col gap-1.5">
-              <label :for="heightId" class="text-sm font-medium text-stone-700 dark:text-stone-200">Tinggi (px)</label>
+              <label :for="heightId" class="text-sm font-medium text-stone-700 dark:text-stone-200">Height (px)</label>
               <input
                 :id="heightId"
                 v-model.number="maxHeight"
@@ -275,7 +275,7 @@ const summary = computed(() => {
                 :max="MAX_DIMENSION"
                 step="1"
                 inputmode="numeric"
-                placeholder="Asli"
+                placeholder="Original"
                 :aria-invalid="!heightLimit.valid"
                 :aria-describedby="dimensionError ? dimensionErrorId : undefined"
                 :class="[
@@ -291,7 +291,7 @@ const summary = computed(() => {
             {{ dimensionError }}
           </p>
           <p v-else class="text-xs text-stone-500 dark:text-stone-400">
-            Rasio gambar tetap dipertahankan. Kosongkan untuk memakai ukuran asli, dan gambar tidak akan diperbesar.
+            The aspect ratio is preserved. Leave empty to keep the original size; images are never upscaled.
           </p>
         </div>
       </div>
@@ -305,12 +305,12 @@ const summary = computed(() => {
       </div>
 
       <p v-if="loading" class="text-sm text-stone-500 dark:text-stone-400" aria-live="polite">
-        Memproses gambar...
+        Processing image...
       </p>
 
       <section v-if="summary" class="flex flex-col gap-4 border-t border-stone-300/80 pt-5 dark:border-stone-800">
         <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-          Hasil
+          Result
         </h2>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -326,7 +326,7 @@ const summary = computed(() => {
             <dd class="font-mono text-xs text-stone-500 dark:text-stone-400">{{ item.dimensions }}</dd>
           </div>
           <div class="rounded-md border border-stone-200 bg-stone-50 p-3.5 dark:border-stone-800 dark:bg-stone-950/60">
-            <dt class="text-xs font-semibold text-stone-600 dark:text-stone-300">Perubahan ukuran</dt>
+            <dt class="text-xs font-semibold text-stone-600 dark:text-stone-300">Size change</dt>
             <dd
               :class="[
                 'mt-1 font-mono text-lg font-medium tabular-nums',
@@ -344,14 +344,14 @@ const summary = computed(() => {
         >
           <p v-if="summary.formatWarning">{{ summary.formatWarning }}</p>
           <p v-if="summary.grew">
-            Hasil lebih besar dari file asli. Coba turunkan kualitas, pilih format lain, atau perkecil ukurannya.
+            The output is larger than the original file. Try lowering the quality, choosing another format, or reducing the size.
           </p>
         </div>
 
         <div class="flex justify-center rounded-md border border-stone-200 bg-stone-100 p-3 dark:border-stone-800 dark:bg-stone-950">
           <img
             :src="summary.url"
-            alt="Pratinjau gambar hasil kompresi"
+            alt="Preview of the compressed image"
             class="max-h-96 w-auto max-w-full object-contain"
           />
         </div>
@@ -362,7 +362,7 @@ const summary = computed(() => {
           class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 sm:w-fit"
         >
           <i class="bi bi-download leading-none" aria-hidden="true" />
-          <span>Unduh {{ summary.downloadName }}</span>
+          <span>Download {{ summary.downloadName }}</span>
         </a>
       </section>
     </div>

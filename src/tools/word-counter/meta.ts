@@ -2,8 +2,8 @@ import type { ToolMeta } from '@/types/tool'
 
 export default {
   slug: 'word-counter',
-  name: 'Penghitung Kata & Karakter',
-  description: 'Hitung jumlah kata, karakter, kalimat, paragraf, dan perkiraan waktu baca dari teks kamu.',
+  name: 'Word & Character Counter',
+  description: 'Count the words, characters, sentences, and paragraphs in your text, plus estimated reading time.',
   category: 'text',
   tags: ['kata', 'karakter', 'word count', 'hitung', 'kalimat', 'seo', 'teks'],
   icon: 'bi-text-paragraph',

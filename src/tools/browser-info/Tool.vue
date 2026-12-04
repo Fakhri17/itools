@@ -54,7 +54,7 @@ const reportJson = computed(() => {
   for (const section of sections.value) {
     report[section.title] = Object.fromEntries(section.items.map((item) => [item.label, item.value]))
   }
-  report['Fitur'] = Object.fromEntries(features.value.map((feature) => [feature.name, feature.supported]))
+  report['Features'] = Object.fromEntries(features.value.map((feature) => [feature.name, feature.supported]))
   return JSON.stringify(report, null, 2)
 })
 
@@ -71,14 +71,14 @@ const supportedCount = computed(() => features.value.filter((feature) => feature
           </h2>
           <div class="flex items-center gap-1.5">
             <CopyButton :text="userAgent" />
-            <CopyButton :text="reportJson" label="Salin semua (JSON)" />
+            <CopyButton :text="reportJson" label="Copy all (JSON)" />
           </div>
         </div>
         <p class="rounded-md border border-stone-200 bg-stone-50 p-3.5 font-mono text-[13px] leading-relaxed break-all text-stone-900 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-100">
-          {{ userAgent || 'Memuat...' }}
+          {{ userAgent || 'Loading...' }}
         </p>
         <p class="text-xs text-stone-500 dark:text-stone-400">
-          Semua informasi dibaca langsung dari browser kamu dan tidak dikirim ke server mana pun.
+          All information is read directly from your browser and is never sent to any server.
         </p>
       </div>
 
@@ -103,7 +103,7 @@ const supportedCount = computed(() => features.value.filter((feature) => feature
       <section v-if="features.length" class="flex flex-col gap-3 border-t border-stone-300/80 pt-5 dark:border-stone-800">
         <div class="flex items-baseline gap-3">
           <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Fitur yang didukung
+            Supported features
           </h2>
           <span class="font-mono text-xs text-stone-500 dark:text-stone-400">{{ supportedCount }} / {{ features.length }}</span>
         </div>
@@ -121,7 +121,7 @@ const supportedCount = computed(() => features.value.filter((feature) => feature
               ]"
             >
               <i :class="['bi leading-none', feature.supported ? 'bi-check-circle-fill' : 'bi-dash-circle']" aria-hidden="true" />
-              {{ feature.supported ? 'Didukung' : 'Tidak' }}
+              {{ feature.supported ? 'Supported' : 'No' }}
             </span>
           </li>
         </ul>

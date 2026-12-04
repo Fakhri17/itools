@@ -1,10 +1,10 @@
 export type TimestampUnit = 'seconds' | 'milliseconds' | 'microseconds' | 'nanoseconds'
 
 export const TIMESTAMP_UNIT_LABELS: Record<TimestampUnit, string> = {
-  seconds: 'Detik',
-  milliseconds: 'Milidetik',
-  microseconds: 'Mikrodetik',
-  nanoseconds: 'Nanodetik',
+  seconds: 'Seconds',
+  milliseconds: 'Milliseconds',
+  microseconds: 'Microseconds',
+  nanoseconds: 'Nanoseconds',
 }
 
 const UNIT_TO_MS: Record<TimestampUnit, number> = {
@@ -38,17 +38,17 @@ export function isValidDateMs(ms: number): boolean {
 export function parseTimestamp(input: string, unit: TimestampUnit | 'auto'): ParsedTimestamp {
   const cleaned = input.trim().replace(/[\s_]/g, '')
   if (!cleaned) {
-    throw new Error('Timestamp masih kosong.')
+    throw new Error('Timestamp is empty.')
   }
   if (!TIMESTAMP_PATTERN.test(cleaned)) {
-    throw new Error('Timestamp hanya boleh berisi angka (boleh negatif atau desimal).')
+    throw new Error('Timestamp may only contain digits (negative or decimal values are allowed).')
   }
 
   const resolvedUnit = unit === 'auto' ? detectTimestampUnit(cleaned) : unit
   const ms = Number(cleaned) * UNIT_TO_MS[resolvedUnit]
 
   if (!isValidDateMs(ms)) {
-    throw new Error('Timestamp di luar rentang tanggal yang didukung browser.')
+    throw new Error('Timestamp is outside the date range supported by the browser.')
   }
 
   return { ms, unit: resolvedUnit }
@@ -61,7 +61,7 @@ const DATETIME_LOCAL_PATTERN = /^(\d{4,6})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\
 export function parseDateTimeLocal(value: string, zone: DateTimeZone): number {
   const match = DATETIME_LOCAL_PATTERN.exec(value.trim())
   if (!match) {
-    throw new Error('Format tanggal dan waktu tidak valid.')
+    throw new Error('Invalid date and time format.')
   }
 
   const [, year, month, day, hour, minute, second = '0', fraction = '0'] = match
@@ -77,7 +77,7 @@ export function parseDateTimeLocal(value: string, zone: DateTimeZone): number {
 
   const ms = date.getTime()
   if (!isValidDateMs(ms)) {
-    throw new Error('Tanggal di luar rentang yang didukung browser.')
+    throw new Error('Date is outside the range supported by the browser.')
   }
   return ms
 }
@@ -106,7 +106,7 @@ const RELATIVE_UNITS: readonly { unit: Intl.RelativeTimeFormatUnit; ms: number }
   { unit: 'second', ms: 1000 },
 ]
 
-const relativeFormatter = new Intl.RelativeTimeFormat('id-ID', { numeric: 'auto' })
+const relativeFormatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
 
 export function formatRelativeTime(targetMs: number, nowMs: number): string {
   const diff = targetMs - nowMs
@@ -121,7 +121,7 @@ export function formatRelativeTime(targetMs: number, nowMs: number): string {
 }
 
 export function formatDateTime(ms: number, timeZone?: string): string {
-  return new Intl.DateTimeFormat('id-ID', {
+  return new Intl.DateTimeFormat('en-GB', {
     dateStyle: 'full',
     timeStyle: 'long',
     timeZone,
@@ -129,5 +129,5 @@ export function formatDateTime(ms: number, timeZone?: string): string {
 }
 
 export function getLocalTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Lokal'
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local'
 }

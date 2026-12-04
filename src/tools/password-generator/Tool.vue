@@ -30,7 +30,7 @@ function regenerate(): void {
     password.value = generatePassword(options)
   } catch (err: unknown) {
     password.value = ''
-    error.value = err instanceof Error ? err.message : 'Gagal membuat kata sandi.'
+    error.value = err instanceof Error ? err.message : 'Failed to generate a password.'
   }
 }
 
@@ -75,7 +75,7 @@ watch(options, regenerate, { deep: true, immediate: true })
               class="rounded-md bg-accent-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
               @click="regenerate"
             >
-              Buat Baru
+              Regenerate
             </button>
           </div>
         </div>
@@ -86,7 +86,7 @@ watch(options, regenerate, { deep: true, immediate: true })
               Kekuatan: {{ strength.label }}
             </span>
             <span class="text-stone-500 dark:text-stone-400">
-              ~{{ strength.entropyBits }} bit entropi
+              ~{{ strength.entropyBits }} bits of entropy
             </span>
           </div>
           <div class="grid grid-cols-4 gap-1.5" aria-hidden="true">
@@ -113,7 +113,7 @@ watch(options, regenerate, { deep: true, immediate: true })
       <div class="flex flex-col gap-4">
         <fieldset class="flex flex-col gap-2">
           <legend class="mb-2 text-sm font-medium text-stone-700 dark:text-stone-200">
-            Panjang kata sandi
+            Password length
           </legend>
           <div class="grid grid-cols-3 gap-2 sm:max-w-sm">
             <label v-for="length in LENGTH_OPTIONS" :key="length" class="cursor-pointer">
@@ -127,7 +127,7 @@ watch(options, regenerate, { deep: true, immediate: true })
               <span
                 class="flex h-10 items-center justify-center rounded-md border border-stone-300 text-sm font-medium text-stone-700 transition-colors peer-checked:border-accent-600 peer-checked:bg-accent-50 peer-checked:text-accent-800 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-500 hover:border-stone-900 dark:border-stone-700 dark:text-stone-200 dark:peer-checked:border-accent-400 dark:peer-checked:bg-accent-950/50 dark:peer-checked:text-accent-200 dark:hover:border-stone-400"
               >
-                <span class="font-mono">{{ length }}</span>&nbsp;karakter
+                <span class="font-mono">{{ length }}</span>&nbsp;characters
               </span>
             </label>
           </div>
@@ -142,7 +142,7 @@ watch(options, regenerate, { deep: true, immediate: true })
               type="checkbox"
               class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
             />
-            <span>Huruf kecil (a–z)</span>
+            <span>Lowercase (a–z)</span>
           </label>
 
           <label
@@ -153,7 +153,7 @@ watch(options, regenerate, { deep: true, immediate: true })
               type="checkbox"
               class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
             />
-            <span>Huruf besar (A–Z)</span>
+            <span>Uppercase (A–Z)</span>
           </label>
 
           <label
@@ -164,7 +164,7 @@ watch(options, regenerate, { deep: true, immediate: true })
               type="checkbox"
               class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
             />
-            <span>Angka (0–9)</span>
+            <span>Numbers (0–9)</span>
           </label>
 
           <label
@@ -175,7 +175,7 @@ watch(options, regenerate, { deep: true, immediate: true })
               type="checkbox"
               class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
             />
-            <span>Simbol (!@#$%...)</span>
+            <span>Symbols (!@#$%...)</span>
           </label>
 
           <label
@@ -186,7 +186,7 @@ watch(options, regenerate, { deep: true, immediate: true })
               type="checkbox"
               class="h-4 w-4 rounded border-stone-300 text-accent-600 focus:ring-accent-500"
             />
-            <span>Hindari karakter mirip (i, l, 1, L, o, 0, O)</span>
+            <span>Avoid look-alike characters (i, l, 1, L, o, 0, O)</span>
           </label>
         </div>
       </div>

@@ -47,7 +47,7 @@ interface Token {
 function parseToken(raw: string): Token {
   if (raw.toLowerCase() === 'none') return { value: 0, unit: '' }
   const match = raw.match(NUMBER_PATTERN)
-  if (!match?.[1]) throw new Error(`Nilai "${raw}" tidak valid.`)
+  if (!match?.[1]) throw new Error(`Invalid value "${raw}".`)
   return { value: Number(match[1]), unit: (match[2]?.toLowerCase() ?? '') as Token['unit'] }
 }
 
@@ -75,7 +75,7 @@ function parseHex(hex: string): RgbColor {
 function requireArguments(tokens: Token[], name: string): [Token, Token, Token, Token | undefined] {
   const [first, second, third, fourth] = tokens
   if (!first || !second || !third || tokens.length > 4) {
-    throw new Error(`Format ${name}() harus berisi 3 nilai, ditambah alpha opsional.`)
+    throw new Error(`${name}() must contain 3 values, plus an optional alpha.`)
   }
   return [first, second, third, fourth]
 }
@@ -164,14 +164,14 @@ function oklchToRgb(lightness: number, chroma: number, hue: number, alpha: numbe
 
 export function parseColor(input: string): ParsedColor {
   const value = input.trim()
-  if (!value) throw new Error('Masukkan kode warna.')
+  if (!value) throw new Error('Enter a color value.')
 
   const hexMatch = value.match(HEX_PATTERN)
   if (hexMatch?.[1]) return { color: parseHex(hexMatch[1].toLowerCase()), outOfGamut: false }
 
   const functionMatch = value.match(FUNCTION_PATTERN)
   if (!functionMatch?.[1] || functionMatch[2] === undefined) {
-    throw new Error('Format warna tidak dikenali. Gunakan HEX, rgb(), hsl(), atau oklch().')
+    throw new Error('Unrecognized color format. Use HEX, rgb(), hsl(), or oklch().')
   }
 
   const name = functionMatch[1].toLowerCase()
@@ -253,9 +253,9 @@ export function contrastRatio(foreground: RgbColor, background: RgbColor): numbe
 
 export function checkContrast(ratio: number): ContrastCheck[] {
   return [
-    { label: 'AA teks normal', minimum: 4.5 },
-    { label: 'AA teks besar', minimum: 3 },
-    { label: 'AAA teks normal', minimum: 7 },
-    { label: 'AAA teks besar', minimum: 4.5 },
+    { label: 'AA normal text', minimum: 4.5 },
+    { label: 'AA large text', minimum: 3 },
+    { label: 'AAA normal text', minimum: 7 },
+    { label: 'AAA large text', minimum: 4.5 },
   ].map((item) => ({ ...item, passed: ratio >= item.minimum }))
 }

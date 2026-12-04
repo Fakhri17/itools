@@ -6,10 +6,10 @@ import { MAX_BASE, MIN_BASE, bitLength, formatInteger, isValidBase, parseInteger
 import meta from './meta'
 
 const PRESET_BASES: readonly { base: number; label: string }[] = [
-  { base: 2, label: 'Biner' },
-  { base: 8, label: 'Oktal' },
-  { base: 10, label: 'Desimal' },
-  { base: 16, label: 'Heksadesimal' },
+  { base: 2, label: 'Binary' },
+  { base: 8, label: 'Octal' },
+  { base: 10, label: 'Decimal' },
+  { base: 16, label: 'Hexadecimal' },
 ]
 
 const valueId = useId()
@@ -27,7 +27,7 @@ const inputBaseValue = computed(() => Number(inputBase.value))
 const outputBaseValue = computed(() => Number(outputBase.value))
 const inputBaseValid = computed(() => isValidBase(inputBaseValue.value))
 const outputBaseValid = computed(() => isValidBase(outputBaseValue.value))
-const baseError = `Basis harus bilangan bulat ${MIN_BASE}–${MAX_BASE}.`
+const baseError = `Base must be an integer from ${MIN_BASE} to ${MAX_BASE}.`
 
 const parsed = computed<{ ok: true; value: bigint } | { ok: false; error: string } | null>(() => {
   if (!value.value.trim()) return null
@@ -35,7 +35,7 @@ const parsed = computed<{ ok: true; value: bigint } | { ok: false; error: string
   try {
     return { ok: true, value: parseInteger(value.value, inputBaseValue.value) }
   } catch (err: unknown) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Angka tidak valid.' }
+    return { ok: false, error: err instanceof Error ? err.message : 'Invalid number.' }
   }
 })
 
@@ -50,7 +50,7 @@ const results = computed(() => {
   if (outputBaseValid.value && !PRESET_BASES.some(({ base }) => base === outputBaseValue.value)) {
     items.push({
       key: 'custom',
-      label: `Basis ${outputBaseValue.value}`,
+      label: `Base ${outputBaseValue.value}`,
       value: formatInteger(current.value, outputBaseValue.value, uppercase.value),
     })
   }
@@ -71,14 +71,14 @@ const numberInputClass = (invalid: boolean): string[] => [
   <ToolLayout :meta="meta">
     <div class="flex flex-col gap-6">
       <div class="flex flex-col gap-2">
-        <label :for="valueId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">Angka</label>
+        <label :for="valueId" class="text-sm font-semibold text-stone-800 dark:text-stone-200">Number</label>
         <input
           :id="valueId"
           v-model="value"
           type="text"
           spellcheck="false"
           autocomplete="off"
-          placeholder="Contoh: 255, ff, 0b1010"
+          placeholder="Example: 255, ff, 0b1010"
           :aria-invalid="parsed?.ok === false"
           :aria-describedby="parsed?.ok === false ? errorId : undefined"
           :class="[
@@ -92,13 +92,13 @@ const numberInputClass = (invalid: boolean): string[] => [
           {{ parsed.error }}
         </p>
         <p v-else class="text-xs text-stone-500 dark:text-stone-400">
-          Mendukung bilangan negatif, prefix 0x/0o/0b, serta pemisah spasi atau garis bawah.
+          Supports negative numbers, 0x/0o/0b prefixes, and spaces or underscores as separators.
         </p>
       </div>
 
       <div class="flex flex-col gap-2">
         <span class="font-mono text-xs tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-          Basis input
+          Input base
         </span>
         <div class="flex flex-wrap items-center gap-2">
           <button
@@ -116,7 +116,7 @@ const numberInputClass = (invalid: boolean): string[] => [
           >
             {{ preset.label }}
           </button>
-          <label :for="inputBaseId" class="ml-1 text-sm text-stone-700 dark:text-stone-300">Lainnya</label>
+          <label :for="inputBaseId" class="ml-1 text-sm text-stone-700 dark:text-stone-300">Other</label>
           <input
             :id="inputBaseId"
             v-model.number="inputBase"
@@ -134,13 +134,13 @@ const numberInputClass = (invalid: boolean): string[] => [
       <section class="flex flex-col gap-2 border-t border-stone-300/80 pt-5 dark:border-stone-800">
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
           <h2 class="font-mono text-xs font-medium tracking-[0.14em] text-stone-500 uppercase dark:text-stone-400">
-            Hasil
+            Results
           </h2>
           <span v-if="bits !== null" class="font-mono text-xs text-stone-500 dark:text-stone-400">
-            {{ bits.toLocaleString('id-ID') }} bit
+            {{ bits.toLocaleString('en-US') }} {{ bits === 1 ? 'bit' : 'bits' }}
           </span>
           <div class="flex items-center gap-2 sm:ml-auto">
-            <label :for="outputBaseId" class="text-sm text-stone-700 dark:text-stone-300">Basis tambahan</label>
+            <label :for="outputBaseId" class="text-sm text-stone-700 dark:text-stone-300">Extra base</label>
             <input
               :id="outputBaseId"
               v-model.number="outputBase"
@@ -160,7 +160,7 @@ const numberInputClass = (invalid: boolean): string[] => [
               type="checkbox"
               class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
             />
-            <label :for="uppercaseId" class="text-sm text-stone-700 dark:text-stone-300">Huruf besar</label>
+            <label :for="uppercaseId" class="text-sm text-stone-700 dark:text-stone-300">Uppercase</label>
           </div>
         </div>
         <p v-if="!outputBaseValid" class="text-xs text-rose-700 dark:text-rose-400">{{ baseError }}</p>
@@ -175,7 +175,7 @@ const numberInputClass = (invalid: boolean): string[] => [
           </div>
         </dl>
         <p v-else class="py-2 text-sm text-stone-500 dark:text-stone-400">
-          Masukkan angka yang valid untuk melihat hasilnya.
+          Enter a valid number to see the results.
         </p>
       </section>
     </div>

@@ -3,7 +3,7 @@ import type { ToolMeta } from '@/types/tool'
 export default {
   slug: 'ip-lookup',
   name: 'IP Lookup',
-  description: 'Cek alamat IP publik, negara, kota, ISP, dan zona waktu secara instan.',
+  description: 'Look up a public IP address with its country, city, ISP, and time zone instantly.',
   category: 'network',
   tags: ['ip', 'geolocation', 'isp', 'jaringan', 'timezone'],
   icon: 'bi-hdd-network',

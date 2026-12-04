@@ -12,9 +12,9 @@ declare module 'vue-router' {
   }
 }
 
-const DEFAULT_TITLE = 'itools — Kumpulan Tools Internet Gratis'
+const DEFAULT_TITLE = 'itools — Free Online Tools in Your Browser'
 const DEFAULT_DESCRIPTION =
-  'Kumpulan tools internet gratis yang berjalan sepenuhnya di browser. Cepat, aman, dan tanpa perlu login.'
+  'Free online tools that run entirely in your browser. Fast, private, and no sign-up required.'
 
 const toolRoutes: RouteRecordRaw[] = tools.map((tool) => ({
   path: `/${tool.slug}`,
@@ -48,8 +48,8 @@ const routes: RouteRecordRaw[] = [
     name: 'not-found',
     component: () => import('@/pages/NotFoundPage.vue'),
     meta: {
-      title: 'Halaman Tidak Ditemukan — itools',
-      description: 'Halaman atau tool yang kamu cari tidak ditemukan.',
+      title: 'Page Not Found — itools',
+      description: "The page or tool you're looking for could not be found.",
       noindex: true,
     },
   },
@@ -76,7 +76,7 @@ function buildToolJsonLd(slug: string, path: string): Record<string, unknown> | 
     url: toAbsoluteUrl(path),
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
-    inLanguage: 'id',
+    inLanguage: 'en',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
   }
@@ -94,8 +94,8 @@ router.afterEach((to) => {
       title = `${category.name} — itools`
       description = category.description
     } else {
-      title = 'Kategori Tidak Ditemukan — itools'
-      description = 'Kategori tool yang kamu cari tidak ditemukan.'
+      title = 'Category Not Found — itools'
+      description = "The tool category you're looking for could not be found."
       noindex = true
     }
   }

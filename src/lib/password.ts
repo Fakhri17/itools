@@ -63,7 +63,7 @@ export function getCharacterPoolSize(options: PasswordOptions): number {
 export function generatePassword(options: PasswordOptions): string {
   const activePools = getActivePools(options)
   if (activePools.length === 0) {
-    throw new Error('Pilih minimal satu jenis karakter.')
+    throw new Error('Select at least one character type.')
   }
 
   const length = Math.max(MIN_LENGTH, Math.min(MAX_LENGTH, Math.floor(options.length)))
@@ -93,13 +93,15 @@ export function generatePassword(options: PasswordOptions): string {
 
 export function evaluatePasswordStrength(password: string, poolSize: number): PasswordStrength {
   if (!password || poolSize <= 1) {
-    return { score: 0, label: 'Kosong', entropyBits: 0 }
+    return { score: 0, label: 'Empty', entropyBits: 0 }
   }
 
-  const entropyBits = Math.round(password.length * Math.log2(poolSize))
+  return scoreFromEntropy(Math.round(password.length * Math.log2(poolSize)))
+}
 
-  if (entropyBits < 36) return { score: 1, label: 'Lemah', entropyBits }
-  if (entropyBits < 60) return { score: 2, label: 'Cukup', entropyBits }
-  if (entropyBits < 85) return { score: 3, label: 'Kuat', entropyBits }
-  return { score: 4, label: 'Sangat Kuat', entropyBits }
+export function scoreFromEntropy(entropyBits: number): PasswordStrength {
+  if (entropyBits < 36) return { score: 1, label: 'Weak', entropyBits }
+  if (entropyBits < 60) return { score: 2, label: 'Fair', entropyBits }
+  if (entropyBits < 85) return { score: 3, label: 'Strong', entropyBits }
+  return { score: 4, label: 'Very Strong', entropyBits }
 }
