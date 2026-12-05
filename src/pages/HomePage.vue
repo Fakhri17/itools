@@ -150,7 +150,7 @@ const categorizedGroups = computed(() =>
             </span>
           </h2>
           <RouterLink
-            :to="`/kategori/${group.category.id}`"
+            :to="`/category/${group.category.id}`"
             class="group inline-flex items-center gap-1 rounded-sm text-sm font-medium text-stone-600 hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-stone-400 dark:hover:text-accent-400"
           >
             View all

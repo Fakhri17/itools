@@ -27,7 +27,7 @@ const favorite = computed(() => toolsStore.isFavorite(props.meta.slug))
         <span aria-hidden="true" class="text-stone-300 dark:text-stone-600">/</span>
         <RouterLink
           v-if="category"
-          :to="`/kategori/${category.id}`"
+          :to="`/category/${category.id}`"
           class="hover:text-accent-700 dark:hover:text-accent-400"
         >
           {{ category.name }}

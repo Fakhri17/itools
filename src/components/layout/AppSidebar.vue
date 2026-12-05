@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
         <RouterLink
           v-for="cat in categories"
           :key="cat.id"
-          :to="`/kategori/${cat.id}`"
+          :to="`/category/${cat.id}`"
           :class="[
             linkBase,
             route.name === 'category' && route.params.category === cat.id ? linkActive : linkIdle,

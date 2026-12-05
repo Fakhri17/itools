@@ -38,9 +38,16 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/kategori/:category',
+    path: '/category/:category',
     name: 'category',
     component: () => import('@/pages/CategoryPage.vue'),
+  },
+  {
+    path: '/kategori/:category',
+    redirect: (to) => ({
+      name: 'category',
+      params: { category: to.params.category },
+    }),
   },
   ...toolRoutes,
   {
@@ -63,6 +70,17 @@ const router = createRouter({
   },
 })
 
+function buildSiteJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'itools',
+    description: DEFAULT_DESCRIPTION,
+    url: toAbsoluteUrl('/'),
+    inLanguage: 'en',
+  }
+}
+
 function buildToolJsonLd(slug: string, path: string): Record<string, unknown> | null {
   const tool = getToolBySlug(slug)
   if (!tool) {
@@ -78,7 +96,7 @@ function buildToolJsonLd(slug: string, path: string): Record<string, unknown> | 
     operatingSystem: 'Any',
     inLanguage: 'en',
     isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   }
 }
 
@@ -100,12 +118,19 @@ router.afterEach((to) => {
     }
   }
 
+  const jsonLd =
+    typeof to.meta.toolSlug === 'string'
+      ? buildToolJsonLd(to.meta.toolSlug, to.path)
+      : to.name === 'home'
+        ? buildSiteJsonLd()
+        : null
+
   applyPageSeo({
     title,
     description,
     path: to.path,
     noindex,
-    jsonLd: typeof to.meta.toolSlug === 'string' ? buildToolJsonLd(to.meta.toolSlug, to.path) : null,
+    jsonLd,
   })
 
   if (typeof to.meta.toolSlug === 'string') {

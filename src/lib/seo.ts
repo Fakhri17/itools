@@ -8,6 +8,8 @@ export interface PageSeo {
 
 const SITE_NAME = 'itools'
 const JSON_LD_ID = 'page-jsonld'
+const OG_IMAGE_PATH = '/og-image.png'
+const OG_IMAGE_ALT = 'itools — Free Online Tools in Your Browser'
 
 export function getSiteUrl(): string {
   const configured = import.meta.env.VITE_SITE_URL
@@ -56,6 +58,7 @@ function setJsonLd(data: Record<string, unknown> | null | undefined): void {
 
 export function applyPageSeo(seo: PageSeo): void {
   const url = toAbsoluteUrl(seo.path)
+  const ogImageUrl = toAbsoluteUrl(OG_IMAGE_PATH)
 
   document.title = seo.title
   upsertMeta('name', 'description', seo.description)
@@ -68,10 +71,15 @@ export function applyPageSeo(seo: PageSeo): void {
   upsertMeta('property', 'og:title', seo.title)
   upsertMeta('property', 'og:description', seo.description)
   upsertMeta('property', 'og:url', url)
+  upsertMeta('property', 'og:image', ogImageUrl)
+  upsertMeta('property', 'og:image:width', '1200')
+  upsertMeta('property', 'og:image:height', '630')
+  upsertMeta('property', 'og:image:alt', OG_IMAGE_ALT)
 
-  upsertMeta('name', 'twitter:card', 'summary')
+  upsertMeta('name', 'twitter:card', 'summary_large_image')
   upsertMeta('name', 'twitter:title', seo.title)
   upsertMeta('name', 'twitter:description', seo.description)
+  upsertMeta('name', 'twitter:image', ogImageUrl)
 
   setJsonLd(seo.jsonLd)
 }

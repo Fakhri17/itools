@@ -50,7 +50,7 @@ for (const [path, module] of Object.entries(metaModules)) {
   })
 }
 
-registeredTools.sort((a, b) => a.name.localeCompare(b.name, 'id'))
+registeredTools.sort((a, b) => a.name.localeCompare(b.name, 'en'))
 
 export const tools: readonly RegisteredTool[] = registeredTools
 
@@ -85,7 +85,7 @@ export function getRelatedTools(slug: string, limit = 4): RegisteredTool[] {
       }
       return { tool, score }
     })
-    .sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name, 'id'))
+    .sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name, 'en'))
     .slice(0, limit)
     .map((entry) => entry.tool)
 }
