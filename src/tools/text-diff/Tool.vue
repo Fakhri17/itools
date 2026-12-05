@@ -158,8 +158,8 @@ function formatNumber(value: number): string {
       </div>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <CodeArea v-model="original" label="Original text" placeholder="Paste the old version here..." :rows="10" :show-copy="false" />
-        <CodeArea v-model="modified" label="New text" placeholder="Paste the new version here..." :rows="10" :show-copy="false" />
+        <CodeArea v-model="original" label="Original text" placeholder="Paste text or drop a file here..." :rows="10" :show-copy="false" allow-upload />
+        <CodeArea v-model="modified" label="New text" placeholder="Paste text or drop a file here..." :rows="10" :show-copy="false" allow-upload />
       </div>
 
       <div

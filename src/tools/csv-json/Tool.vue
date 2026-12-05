@@ -258,6 +258,12 @@ const summaryText = computed(() => {
           :rows="14"
           :error="Boolean(error)"
           :show-copy="false"
+          allow-upload
+          :upload-accept="
+            direction === 'csv-to-json'
+              ? '.csv,.tsv,.txt,text/csv,text/plain'
+              : '.json,.txt,application/json,text/plain'
+          "
         />
         <div class="flex flex-col gap-2">
           <CodeArea

@@ -124,6 +124,7 @@ watch(count, (value) => {
         :rows="Math.min(12, Math.max(4, uuids.length))"
         readonly
         :show-clear="false"
+        download-filename="uuids.txt"
       />
     </div>
   </ToolLayout>

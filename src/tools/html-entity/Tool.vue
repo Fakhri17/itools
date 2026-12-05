@@ -143,6 +143,8 @@ function swap(): void {
           :label="mode === 'encode' ? 'Plain text' : 'Text with entities'"
           :placeholder="PLACEHOLDERS[mode]"
           :rows="10"
+          allow-upload
+          upload-accept=".html,.htm,.xml,.txt,text/html,text/plain"
         />
         <CodeArea
           v-model="output"
@@ -150,6 +152,8 @@ function swap(): void {
           placeholder="The converted result will appear here automatically..."
           :rows="10"
           readonly
+          :download-filename="mode === 'encode' ? 'encoded.html' : 'decoded.html'"
+          download-mime="text/html;charset=utf-8"
         />
       </div>
     </div>

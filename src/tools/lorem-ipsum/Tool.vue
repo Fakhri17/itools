@@ -116,7 +116,14 @@ watch([unit, countValue, startWithLorem, asHtml], generate, { immediate: true })
         </div>
       </div>
 
-      <CodeArea v-model="output" label="Output" :rows="14" readonly />
+      <CodeArea
+        v-model="output"
+        label="Output"
+        :rows="14"
+        readonly
+        :download-filename="asHtml ? 'lorem-ipsum.html' : 'lorem-ipsum.txt'"
+        :download-mime="asHtml ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8'"
+      />
     </div>
   </ToolLayout>
 </template>

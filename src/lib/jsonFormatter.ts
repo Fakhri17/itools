@@ -85,19 +85,42 @@ function parseJson(input: string): ParseResult {
   }
 }
 
+function sortValueKeys(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(sortValueKeys)
+  }
+  if (typeof value === 'object' && value !== null) {
+    const record = value as Record<string, unknown>
+    const sorted: Record<string, unknown> = {}
+    for (const key of Object.keys(record).sort()) {
+      sorted[key] = sortValueKeys(record[key])
+    }
+    return sorted
+  }
+  return value
+}
+
 export function validateJson(input: string): JsonValidationResult {
   const parsed = parseJson(input)
   return parsed.ok ? { ok: true } : parsed
 }
 
-export function formatJson(input: string, indent: number | '\t' = 2): JsonResult {
+export function formatJson(
+  input: string,
+  indent: number | '\t' = 2,
+  sortKeys = false,
+): JsonResult {
   const parsed = parseJson(input)
-  return parsed.ok ? { ok: true, value: JSON.stringify(parsed.value, null, indent) } : parsed
+  if (!parsed.ok) return parsed
+  const value = sortKeys ? sortValueKeys(parsed.value) : parsed.value
+  return { ok: true, value: JSON.stringify(value, null, indent) }
 }
 
-export function minifyJson(input: string): JsonResult {
+export function minifyJson(input: string, sortKeys = false): JsonResult {
   const parsed = parseJson(input)
-  return parsed.ok ? { ok: true, value: JSON.stringify(parsed.value) } : parsed
+  if (!parsed.ok) return parsed
+  const value = sortKeys ? sortValueKeys(parsed.value) : parsed.value
+  return { ok: true, value: JSON.stringify(value) }
 }
 
 export type JsonAction = 'format' | 'minify' | 'validate'
@@ -106,6 +129,7 @@ export interface JsonTask {
   action: JsonAction
   input: string
   indent: number | '\t'
+  sortKeys?: boolean
 }
 
 export type JsonTaskResult =
@@ -113,11 +137,12 @@ export type JsonTaskResult =
   | { ok: false; error: JsonErrorDetail }
 
 export function runJsonTask(task: JsonTask): JsonTaskResult {
+  const sortKeys = task.sortKeys === true
   switch (task.action) {
     case 'format':
-      return formatJson(task.input, task.indent)
+      return formatJson(task.input, task.indent, sortKeys)
     case 'minify':
-      return minifyJson(task.input)
+      return minifyJson(task.input, sortKeys)
     case 'validate': {
       const result = validateJson(task.input)
       return result.ok ? { ok: true, value: null } : result

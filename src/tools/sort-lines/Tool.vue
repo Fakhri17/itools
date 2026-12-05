@@ -146,8 +146,16 @@ onBeforeUnmount(() => {
           placeholder="Paste a list here, one item per line"
           :rows="14"
           :show-copy="false"
+          allow-upload
         />
-        <CodeArea :model-value="result?.output ?? ''" label="Output" placeholder="Output appears here" :rows="14" readonly />
+        <CodeArea
+          :model-value="result?.output ?? ''"
+          label="Output"
+          placeholder="Output appears here"
+          :rows="14"
+          readonly
+          download-filename="sorted-lines.txt"
+        />
       </div>
 
       <p class="font-mono text-xs text-stone-500 tabular-nums dark:text-stone-400" aria-live="polite">

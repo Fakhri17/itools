@@ -124,6 +124,7 @@ onBeforeUnmount(() => {
           "
           :rows="10"
           :error="Boolean(error)"
+          allow-upload
         />
         <CodeArea
           v-model="output"
@@ -131,6 +132,7 @@ onBeforeUnmount(() => {
           placeholder="The converted result will appear here automatically..."
           :rows="10"
           readonly
+          :download-filename="mode === 'encode' ? 'encoded-base64.txt' : 'decoded.txt'"
         />
       </div>
     </div>

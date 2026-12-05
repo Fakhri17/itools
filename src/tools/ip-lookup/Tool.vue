@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import ToolLayout from '@/components/layout/ToolLayout.vue'
 import CopyButton from '@/components/ui/CopyButton.vue'
 import { fetchIpInfo, type IpLookupResult } from '@/lib/ipLookup'
@@ -10,6 +10,20 @@ const loading = ref(false)
 const error = ref('')
 const result = ref<IpLookupResult | null>(null)
 let controller: AbortController | null = null
+
+const resultJson = computed(() => (result.value ? JSON.stringify(result.value, null, 2) : ''))
+
+const coordinates = computed(() => {
+  const current = result.value
+  if (!current || current.latitude === null || current.longitude === null) return null
+  const lat = current.latitude
+  const lon = current.longitude
+  return {
+    text: `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+    osmUrl: `https://www.openstreetmap.org/?mlat=${encodeURIComponent(String(lat))}&mlon=${encodeURIComponent(String(lon))}#map=12/${encodeURIComponent(String(lat))}/${encodeURIComponent(String(lon))}`,
+    googleMapsUrl: `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lon}`)}`,
+  }
+})
 
 async function lookup(targetIp?: string): Promise<void> {
   controller?.abort()
@@ -109,7 +123,10 @@ onBeforeUnmount(() => {
               {{ result.ip }}
             </p>
           </div>
-          <CopyButton :text="result.ip" label="Copy IP" size="md" />
+          <div class="flex flex-wrap items-center gap-2">
+            <CopyButton :text="result.ip" label="Copy IP" size="md" />
+            <CopyButton :text="resultJson" label="Copy JSON" size="md" />
+          </div>
         </div>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -153,15 +170,35 @@ onBeforeUnmount(() => {
             </dd>
           </div>
           <div class="rounded-md border border-stone-200 p-3.5 dark:border-stone-800">
-            <dt class="text-xs text-stone-500 dark:text-stone-400">Type / Coordinates</dt>
+            <div class="flex items-start justify-between gap-2">
+              <dt class="text-xs text-stone-500 dark:text-stone-400">Type / Coordinates</dt>
+              <CopyButton v-if="coordinates" :text="coordinates.text" label="Copy" />
+            </div>
             <dd class="mt-1 text-sm font-medium text-stone-900 dark:text-stone-100">
               {{ result.type }}
-              <span
-                v-if="result.latitude !== null && result.longitude !== null"
-                class="text-xs text-stone-500"
-              >
-                ({{ result.latitude.toFixed(4) }}, {{ result.longitude.toFixed(4) }})
+              <span v-if="coordinates" class="font-mono text-xs text-stone-500 dark:text-stone-400">
+                ({{ coordinates.text }})
               </span>
+            </dd>
+            <dd v-if="coordinates" class="mt-2 flex flex-wrap items-center gap-3 text-xs">
+              <a
+                :href="coordinates.osmUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 font-medium text-accent-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-accent-400"
+              >
+                <span>OpenStreetMap</span>
+                <i class="bi bi-box-arrow-up-right text-[11px] leading-none" aria-hidden="true" />
+              </a>
+              <a
+                :href="coordinates.googleMapsUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 font-medium text-accent-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-accent-400"
+              >
+                <span>Google Maps</span>
+                <i class="bi bi-box-arrow-up-right text-[11px] leading-none" aria-hidden="true" />
+              </a>
             </dd>
           </div>
         </dl>

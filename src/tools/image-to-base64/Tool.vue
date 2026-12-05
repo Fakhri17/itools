@@ -131,7 +131,13 @@ const details = computed(() => {
           </button>
         </div>
 
-        <CodeArea :model-value="activeSnippet.value" :label="activeSnippet.label" :rows="8" readonly />
+        <CodeArea
+          :model-value="activeSnippet.value"
+          :label="activeSnippet.label"
+          :rows="8"
+          readonly
+          download-filename="image-base64.txt"
+        />
       </section>
     </div>
   </ToolLayout>

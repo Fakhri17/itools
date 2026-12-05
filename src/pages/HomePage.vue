@@ -1,26 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { categories, getToolBySlug, getToolsByCategory, tools } from '@/registry'
+import { categories, getCategoryById, getToolBySlug, getToolsByCategory, tools } from '@/registry'
+import { searchTools } from '@/lib/toolSearch'
 import { useToolsStore } from '@/stores/tools'
 import type { RegisteredTool } from '@/types/tool'
 import ToolCard from '@/components/ui/ToolCard.vue'
 
 const toolsStore = useToolsStore()
 
-const normalizedQuery = computed(() => toolsStore.searchQuery.trim().toLowerCase())
+const normalizedQuery = computed(() => toolsStore.searchQuery.trim())
 
-const filteredTools = computed<RegisteredTool[]>(() => {
-  const query = normalizedQuery.value
-  if (!query) return []
-
-  return tools.filter((tool) => {
-    const inName = tool.name.toLowerCase().includes(query)
-    const inDesc = tool.description.toLowerCase().includes(query)
-    const inTags = tool.tags.some((tag) => tag.toLowerCase().includes(query))
-    return inName || inDesc || inTags
-  })
-})
+const filteredTools = computed<RegisteredTool[]>(() =>
+  searchTools(tools, normalizedQuery.value, {
+    getCategoryName: (id) => getCategoryById(id)?.name,
+  }),
+)
 
 const favoriteTools = computed<RegisteredTool[]>(() =>
   toolsStore.favorites
@@ -113,6 +108,13 @@ const categorizedGroups = computed(() =>
             Recently used
           </h2>
           <span class="h-px flex-1 bg-stone-300/80 dark:bg-stone-800" aria-hidden="true" />
+          <button
+            type="button"
+            class="rounded-sm font-mono text-xs text-stone-500 transition-colors hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-stone-400 dark:hover:text-accent-400"
+            @click="toolsStore.clearRecent()"
+          >
+            Clear history
+          </button>
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <ToolCard v-for="tool in recentTools" :key="tool.slug" :tool="tool" />

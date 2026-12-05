@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ToolLayout from '@/components/layout/ToolLayout.vue'
 import CodeArea from '@/components/ui/CodeArea.vue'
 import {
@@ -34,6 +34,8 @@ const SAMPLE_JSON = JSON.stringify(
 const input = ref('')
 const output = ref('')
 const indentOption = ref<'2' | '4' | 'tab'>('2')
+const sortKeys = ref(false)
+const lastTransformAction = ref<'format' | 'minify' | null>(null)
 const errorDetail = ref<JsonErrorDetail | null>(null)
 const statusMessage = ref('')
 const processing = ref(false)
@@ -61,7 +63,15 @@ function applyResult(action: JsonAction, result: JsonTaskResult): void {
 }
 
 async function execute(action: JsonAction): Promise<void> {
-  const task: JsonTask = { action, input: input.value, indent: resolvedIndent.value }
+  if (action === 'format' || action === 'minify') {
+    lastTransformAction.value = action
+  }
+  const task: JsonTask = {
+    action,
+    input: input.value,
+    indent: resolvedIndent.value,
+    sortKeys: sortKeys.value,
+  }
   const token = ++requestCounter
   jsonWorker.cancel()
 
@@ -98,10 +108,17 @@ function handleClear(): void {
   requestCounter += 1
   jsonWorker.cancel()
   processing.value = false
+  lastTransformAction.value = null
   output.value = ''
   errorDetail.value = null
   statusMessage.value = ''
 }
+
+watch([indentOption, sortKeys], () => {
+  if (input.value.trim() && lastTransformAction.value) {
+    void execute(lastTransformAction.value)
+  }
+})
 
 onBeforeUnmount(() => {
   jsonWorker.dispose()
@@ -144,25 +161,36 @@ onBeforeUnmount(() => {
           Processing large JSON...
         </span>
 
-        <label class="ml-auto flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300">
-          <span>Indentation</span>
-          <select
-            v-model="indentOption"
-            class="rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
-          >
-            <option value="2">2 spaces</option>
-            <option value="4">4 spaces</option>
-            <option value="tab">Tab</option>
-          </select>
-        </label>
+        <div class="ml-auto flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300">
+            <input
+              v-model="sortKeys"
+              type="checkbox"
+              class="size-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+            />
+            <span>Sort keys</span>
+          </label>
 
-        <button
-          type="button"
-          class="rounded-md px-2.5 py-1.5 text-xs font-medium text-accent-600 hover:bg-accent-50 dark:text-accent-400 dark:hover:bg-accent-950/50"
-          @click="loadSample"
-        >
-          Load sample
-        </button>
+          <label class="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300">
+            <span>Indentation</span>
+            <select
+              v-model="indentOption"
+              class="rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+            >
+              <option value="2">2 spaces</option>
+              <option value="4">4 spaces</option>
+              <option value="tab">Tab</option>
+            </select>
+          </label>
+
+          <button
+            type="button"
+            class="rounded-md px-2.5 py-1.5 text-xs font-medium text-accent-600 hover:bg-accent-50 dark:text-accent-400 dark:hover:bg-accent-950/50"
+            @click="loadSample"
+          >
+            Load sample
+          </button>
+        </div>
       </div>
 
       <div
@@ -189,9 +217,12 @@ onBeforeUnmount(() => {
         <CodeArea
           v-model="input"
           label="Input JSON"
-          placeholder='Paste JSON here, for example: {"hello":"world"}'
+          placeholder='Paste JSON or drop a .json file here, e.g. {"hello":"world"}'
           :rows="12"
           :error="errorDetail !== null"
+          allow-upload
+          upload-accept=".json,.txt,application/json,text/plain"
+          @upload="execute('format')"
           @clear="handleClear"
         />
         <CodeArea
@@ -200,6 +231,8 @@ onBeforeUnmount(() => {
           placeholder="Formatted or minified JSON will appear here..."
           :rows="12"
           readonly
+          download-filename="formatted.json"
+          download-mime="application/json;charset=utf-8"
         />
       </div>
     </div>

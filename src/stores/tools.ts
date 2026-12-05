@@ -48,6 +48,11 @@ export const useToolsStore = defineStore('tools', () => {
     writeStringArray(RECENT_KEY, recent.value)
   }
 
+  function clearRecent(): void {
+    recent.value = []
+    writeStringArray(RECENT_KEY, recent.value)
+  }
+
   function clearSearch(): void {
     searchQuery.value = ''
   }
@@ -59,6 +64,7 @@ export const useToolsStore = defineStore('tools', () => {
     isFavorite,
     toggleFavorite,
     recordRecent,
+    clearRecent,
     clearSearch,
   }
 })
