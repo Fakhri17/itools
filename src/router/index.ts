@@ -1,6 +1,13 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { getCategoryById, getToolBySlug, tools } from '@/registry'
+import {
+  canAttemptChunkReload,
+  clearChunkReloadAttempt,
+  isChunkLoadError,
+  recordChunkReloadAttempt,
+} from '@/lib/chunkRecovery'
 import { applyPageSeo, toAbsoluteUrl } from '@/lib/seo'
+import { useAppErrorStore } from '@/stores/appError'
 import { useToolsStore } from '@/stores/tools'
 
 declare module 'vue-router' {
@@ -133,10 +140,33 @@ router.afterEach((to) => {
     jsonLd,
   })
 
+  clearChunkReloadAttempt()
+  useAppErrorStore().clear()
+
   if (typeof to.meta.toolSlug === 'string') {
     const toolsStore = useToolsStore()
     toolsStore.recordRecent(to.meta.toolSlug)
   }
+})
+
+router.onError((error, to) => {
+  if (import.meta.env.DEV) {
+    console.error('[itools router]', error)
+  }
+
+  const appErrorStore = useAppErrorStore()
+  if (isChunkLoadError(error)) {
+    const targetPath = to?.fullPath || window.location.pathname + window.location.search
+    if (canAttemptChunkReload(targetPath)) {
+      recordChunkReloadAttempt(targetPath)
+      window.location.assign(targetPath)
+      return
+    }
+    appErrorStore.setChunkError()
+    return
+  }
+
+  appErrorStore.setRuntimeError()
 })
 
 export default router
