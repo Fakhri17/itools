@@ -1,45 +1,27 @@
 # itools
 
-This template should help get you started developing with Vue 3 in Vite.
+Client-side online toolkit built with Vue 3, TypeScript, Vite, Pinia, Vue Router, and Tailwind CSS v4.
 
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Development
 
 ```sh
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+## Architecture
 
-```sh
-npm run build
-```
+- `src/components/ui`: reusable UI primitives such as copy button, file drop, code area, and tool card
+- `src/components/layout`: application shell components (header, sidebar, command palette, and tool layout)
+- `src/tools/<slug>`: self-contained tools (`meta.ts`, `Tool.vue`, and optional Web Workers)
+- `src/lib`: framework-independent tool logic and shared helpers
+- `src/registry`: auto-discovered tool registry and category definitions
+- `src/stores`: Pinia global state (theme, favorites, recent tools, and app errors)
+- `src/pages`: route-level pages
+- `src/router`: SPA routes generated from the tool registry
+- `src/types`: shared TypeScript types
+
+All text, developer, security, conversion, and image processing happens locally in the browser (except IP Lookup and DNS Lookup, which query public endpoints directly).
 
 ## License
 
@@ -48,3 +30,5 @@ This project is dual-licensed under either the [MIT License](LICENSE-MIT) or the
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this project shall be dual-licensed as above, without any additional terms or conditions.
 
 Note: The `itools` name, logo, and branding are not covered by these licenses and remain the property of their respective owner.
+
+For third-party dependencies, fonts, icons, and external service notices, see [docs/license.md](docs/license.md).
