@@ -40,3 +40,11 @@ npm run dev
 ```sh
 npm run build
 ```
+
+## License
+
+This project is dual-licensed under either the [MIT License](LICENSE-MIT) or the [GNU General Public License v3.0](LICENSE-GPL), at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this project shall be dual-licensed as above, without any additional terms or conditions.
+
+Note: The `itools` name, logo, and branding are not covered by these licenses and remain the property of their respective owner.
